@@ -1,20 +1,22 @@
+using ArticlProject.Code;
+using ArticlProject.Core;
+using ArticlProject.Data;
+using ArticlProject.Data.SqlServerEF;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.HttpsPolicy;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.UI;
+using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Identity.UI;
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.HttpsPolicy;
-using Microsoft.EntityFrameworkCore;
-using ArticlProject.Data;
-using ArticlProject.Core;
-using ArticlProject.Data.SqlServerEF;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-
 namespace ArticlProject
 {
     public class Startup
@@ -30,8 +32,9 @@ namespace ArticlProject
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseSqlServer(
-                    Configuration.GetConnectionString("DefaultConnection")));
+               options.UseSqlServer(
+                   Configuration.GetConnectionString("DefaultConnection")));
+            
             services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddEntityFrameworkStores<ApplicationDbContext>();
             services.AddAuthorization(op =>
@@ -40,16 +43,20 @@ namespace ArticlProject
                 op.AddPolicy("Admin", p => p.RequireClaim("Admin", "Admin"));
             }
             );
-            //services.AddSingleton<IEmailSender, EmailSender>();
+            // Inject Table
             services.AddSingleton<IDataHelper<Category>, CategoryEntity>();
             services.AddSingleton<IDataHelper<Author>, AuthorEntity>();
-            services.AddMvc(op => op.EnableEndpointRouting = false);
+            services.AddSingleton<IDataHelper<AuthorPost>, AuthorPostEntity>();
+
+            services.AddControllersWithViews();
             services.AddRazorPages();
+            //services.AddSingleton<IEmailSender, EmailSender>();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
         {
+
             if (env.IsDevelopment())
             {
                 app.UseDeveloperExceptionPage();
@@ -64,15 +71,17 @@ namespace ArticlProject
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();
-
             app.UseRouting();
+
 
             app.UseAuthentication();
             app.UseAuthorization();
-            app.UseMvcWithDefaultRoute();
 
             app.UseEndpoints(endpoints =>
             {
+                endpoints.MapControllerRoute(
+                    name: "default", 
+                    pattern: "{controller=Home}/{action=Index}/{id?}");
                 endpoints.MapRazorPages();
             });
         }

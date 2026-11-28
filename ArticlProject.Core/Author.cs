@@ -31,6 +31,7 @@ namespace ArticlProject.Core
         public string Twitter { get; set; }
 
         // Navigation
+        public virtual List<AuthorPost> AuthorPosts { get; set; }
 
     }
 }

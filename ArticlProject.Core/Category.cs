@@ -17,5 +17,6 @@ namespace ArticlProject.Core
         public string Name { get; set; }
 
         // Navigtion
+        public virtual List<AuthorPost> AuthorPosts { get; set; }
     }
 }
