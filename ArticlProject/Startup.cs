@@ -42,6 +42,7 @@ namespace ArticlProject
             );
             //services.AddSingleton<IEmailSender, EmailSender>();
             services.AddSingleton<IDataHelper<Category>, CategoryEntity>();
+            services.AddSingleton<IDataHelper<Author>, AuthorEntity>();
             services.AddMvc(op => op.EnableEndpointRouting = false);
             services.AddRazorPages();
         }

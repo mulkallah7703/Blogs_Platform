@@ -13,5 +13,6 @@ namespace ArticlProject.Data.SqlServerEF
             optionsBuilder.UseSqlServer(@"Server=.\SQLEXPRESS;Database=13137 Project3Asp;Trusted_Connection=True;MultipleActiveResultSets=true");
         }
         public DbSet<Category> Category { get; set; }
+        public DbSet<Author> Author { get; set; }
     }
 }
