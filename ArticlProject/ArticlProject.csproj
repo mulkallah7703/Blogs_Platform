@@ -2,7 +2,7 @@
 
   <PropertyGroup>
     <TargetFramework>netcoreapp3.1</TargetFramework>
-    <UserSecretsId>aspnet-ArticlProject-22DF1252-3B1F-4CCB-A902-AFF4FFF76C33</UserSecretsId>
+    <UserSecretsId>aspnet-ArticlProject-87DA089B-B18D-4AB7-9F24-5F34C6FC0CBE</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
