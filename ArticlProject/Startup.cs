@@ -32,6 +32,13 @@ namespace ArticlProject
                     Configuration.GetConnectionString("DefaultConnection")));
             services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
                 .AddEntityFrameworkStores<ApplicationDbContext>();
+            services.AddAuthorization(op =>
+            {
+                op.AddPolicy("User", p => p.RequireClaim("User", "User"));
+                op.AddPolicy("Admin", p => p.RequireClaim("Admin", "Admin"));
+            }
+            );
+            //services.AddSingleton<IEmailSender, EmailSender>();
             services.AddRazorPages();
         }
 
