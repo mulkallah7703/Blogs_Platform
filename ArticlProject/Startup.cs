@@ -9,6 +9,8 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.EntityFrameworkCore;
 using ArticlProject.Data;
+using ArticlProject.Core;
+using ArticlProject.Data.SqlServerEF;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -39,6 +41,8 @@ namespace ArticlProject
             }
             );
             //services.AddSingleton<IEmailSender, EmailSender>();
+            services.AddSingleton<IDataHelper<Category>, CategoryEntity>();
+            services.AddMvc(op => op.EnableEndpointRouting = false);
             services.AddRazorPages();
         }
 
@@ -64,6 +68,7 @@ namespace ArticlProject
 
             app.UseAuthentication();
             app.UseAuthorization();
+            app.UseMvcWithDefaultRoute();
 
             app.UseEndpoints(endpoints =>
             {

@@ -16,4 +16,9 @@
     </PackageReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ArticlProject.Core\ArticlProject.Core.csproj" />
+    <ProjectReference Include="..\ArticlProject.Data\ArticlProject.Data.csproj" />
+  </ItemGroup>
+
 </Project>
