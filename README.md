@@ -65,3 +65,16 @@ Server=.\SQLEXPRESS;Database=13137 Project3Asp;Trusted_Connection=True;MultipleA
 ## ملاحظات
 - لا توجد إضافات خارج الفيديوهات. الأخطاء المطبعية للمدرب محفوظة (`ArticlProject`، `AddAurhorTable`، `Facbook` ...).
 - ملفات التصميم في `wwwroot` مأخوذة من مستودع المدرب لأن ملف التصميم غير متاح خارج الفيديو (GUESSES #12).
+
+## طريقة التشغيل
+**الأسهل (بدون Visual Studio):**
+1. تأكد أن SQL Server Express (`.\SQLEXPRESS`) يعمل، وأن قاعدة `13137 Project3Asp` موجودة وفيها الجداول (مطبّقة مسبقًا، ويمكن استعادتها من `13137_Project3Asp.bak`).
+2. انقر مرتين على **`RUN.bat`** في مجلد المشروع. يشغّل الموقع بـ .NET Core 3.1 SDK المثبّت للمستخدم في `C:\Users\malak\.dotnet31` ثم يفتح المتصفح على:
+   **http://localhost:5077**
+3. لإيقاف الموقع أغلق نافذة الـ CMD (أو اضغط Ctrl+C).
+- بديل: `run.ps1` (كليك يمين ← Run with PowerShell).
+- إذا كان المسار مختلفًا على جهاز آخر، عدّل السطر `DOTNET_ROOT` داخل `RUN.bat`.
+
+**للفتح داخل Visual Studio:** يحتاج .NET Core 3.1 SDK مثبّتًا على مستوى الجهاز (بصلاحيات مدير) من https://dotnet.microsoft.com/download/dotnet/3.1 ثم افتح `ArticlProject.sln` واجعل `ArticlProject` هو Startup Project واضغط F5.
+
+**الدخول كأدمن:** الحساب `admin@articl.test` موجود مسبقًا في القاعدة (كلمة المرور المؤقتة مذكورة في قسم «إنشاء الأدمن» أعلاه — غيّرها بعد أول دخول).
