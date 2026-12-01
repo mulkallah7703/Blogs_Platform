@@ -1,4 +1,4 @@
-# مقالاتي — ArticlProject (ASP.NET Core 3.1)
+﻿# مقالاتي — ArticlProject (ASP.NET Core 3.1)
 
 مشروع «مقالاتي» مبني حرفيًا حسب فيديوهات الدورة 076–147 (قائمة YouTube: PLhiFu-f80eo8dnOxALGCclPan-QdUa0Ob).
 كل ما لم يتضح من الفيديو مسجّل في `GUESSES.md` مع رقم الفيديو والسبب.
@@ -39,8 +39,8 @@ Server=.\SQLEXPRESS;Database=13137 Project3Asp;Trusted_Connection=True;MultipleA
 
 ## إنشاء الأدمن (كما في فيديو 089: الأدمن يُضاف من قاعدة البيانات)
 قيم مؤقتة — **غيّر كلمة المرور بعد أول دخول**:
-- الإيميل: `admin@articl.test`
-- كلمة المرور المؤقتة: `Admin@13137`
+قيم مؤقتة:
+- كلمة المرور المؤقتة: متوفرة عند صاحب المشروع (غيّرها بعد أول دخول)
 
 الخطوات:
 1. شغّل الموقع (F5) واضغط «اشتراك» وسجّل بالقيم أعلاه.
@@ -77,4 +77,4 @@ Server=.\SQLEXPRESS;Database=13137 Project3Asp;Trusted_Connection=True;MultipleA
 
 **للفتح داخل Visual Studio:** يحتاج .NET Core 3.1 SDK مثبّتًا على مستوى الجهاز (بصلاحيات مدير) من https://dotnet.microsoft.com/download/dotnet/3.1 ثم افتح `ArticlProject.sln` واجعل `ArticlProject` هو Startup Project واضغط F5.
 
-**الدخول كأدمن:** الحساب `admin@articl.test` موجود مسبقًا في القاعدة (كلمة المرور المؤقتة مذكورة في قسم «إنشاء الأدمن» أعلاه — غيّرها بعد أول دخول).
+**الدخول كأدمن:** الحساب `admin@articl.test` موجود مسبقًا في القاعدة (كلمة المرور المؤقتة متوفرة عند صاحب المشروع — غيّرها بعد أول دخول).
