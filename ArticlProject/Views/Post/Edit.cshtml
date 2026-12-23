@@ -1,66 +1,80 @@
 ﻿@model ArticlProject.CoreView.AuthorPostView
 @inject ArticlProject.Data.IDataHelper<ArticlProject.Core.Category> datahelper
+@inject ArticlProject.Data.IDataHelper<ArticlProject.Core.AuthorPost> postHelper
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "تعديل المشاركة";
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
+    var currentPost = postHelper.Find(Model.Id);
+    var currentImage = currentPost != null ? currentPost.PostImageUrl : null;
 }
 
-<h1 style="font-family:Cairo">تعديل</h1>
-
-<h4 style="font-family:Cairo">بيانات المشاركة</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <input asp-for="UserId" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <input asp-for="UserName" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <input asp-for="FullName" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <label asp-for="PostCategory" class="control-label"></label>
-                <input asp-for="PostCategory" class="form-control" />
-                <span asp-validation-for="PostCategory" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostTitle" class="control-label"></label>
-                <input asp-for="PostTitle" class="form-control" />
-                <span asp-validation-for="PostTitle" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostDescription" class="control-label"></label>
-                <textarea asp-for="PostDescription" class="form-control"></textarea>
-                <span asp-validation-for="PostDescription" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostImageUrl" class="control-label"></label>
-                <select asp-for="PostCategory" asp-items="new SelectList(datahelper.GetAllData().Select(x=>x.Name))" class="form-control"></select>
-                <span asp-validation-for="PostImageUrl" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <input asp-for="AddedDate" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <input asp-for="AuthorId" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <input asp-for="CategoryId" type="hidden" class="form-control" />
-            </div>
-            <div class="form-group">
-                <input type="submit" value="حفظ" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">المشاركات</div>
+        <h1 class="mq-title">تعديل</h1>
+        <p class="mq-lead mb-0">بيانات المشاركة</p>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">الرجوع الى المشاركات</a>
+<div class="mq-form-card mq-form-card-wide">
+    <form asp-action="Edit" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group">
+            <input asp-for="UserId" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group">
+            <input asp-for="UserName" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group">
+            <input asp-for="FullName" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostCategory" class="control-label"></label>
+            <input asp-for="PostCategory" class="form-control" />
+            <span asp-validation-for="PostCategory" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostTitle" class="control-label"></label>
+            <input asp-for="PostTitle" class="form-control" />
+            <span asp-validation-for="PostTitle" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostDescription" class="control-label"></label>
+            <textarea asp-for="PostDescription" class="form-control"></textarea>
+            <span asp-validation-for="PostDescription" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label class="control-label">اختيار الصنف</label>
+            <select asp-for="PostCategory" asp-items="new SelectList(datahelper.GetAllData().Select(x=>x.Name))" class="form-control"></select>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostImageUrl" class="control-label"></label>
+            @if (!string.IsNullOrWhiteSpace(currentImage))
+            {
+                <div class="mb-2">
+                    <img src="~/Images/@currentImage" class="mq-preview is-visible" alt="الصورة الحالية" />
+                    <div class="mq-lead" style="font-size:.9rem;">الصورة الحالية</div>
+                </div>
+            }
+            <input name="PostImageUrl" type="file" class="form-control" accept="image/*" data-mq-preview="#postEditPreview" />
+            <span asp-validation-for="PostImageUrl" class="text-danger"></span>
+            <img id="postEditPreview" class="mq-preview mt-3" alt="معاينة الصورة الجديدة" />
+        </div>
+        <div class="form-group">
+            <input asp-for="AddedDate" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group">
+            <input asp-for="AuthorId" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group">
+            <input asp-for="CategoryId" type="hidden" class="form-control" />
+        </div>
+        <div class="form-group mq-form-actions">
+            <input type="submit" value="حفظ" class="btn btn-primary" />
+            <a class="btn mq-btn-ghost" asp-action="Index">الرجوع الى المشاركات</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

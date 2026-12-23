@@ -4,54 +4,68 @@
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">الاصناف</h1>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">الإدارة</div>
+        <h1 class="mq-title">الاصناف</h1>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">اضافة صنف جديد</a>
+</div>
 
-<p>
-    <a class="btn-primary" asp-action="Create">اضافة صنف جديد</a>
-</p>
-<br />
-<form method="get" asp-action="Search">
-    <input type="search" name="SearchItem" class="search-field" />
-    <input type="submit" value="بحث" class="btn-primary" />
-</form>
+<div class="mq-toolbar">
+    <form method="get" asp-action="Search" class="mq-search">
+        <input type="search" name="SearchItem" class="form-control search-field" placeholder="ابحث عن صنف" />
+        <input type="submit" value="بحث" class="btn btn-primary" />
+    </form>
+</div>
 
-<table class="table table-striped table-hover">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Id)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Name);
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Id)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Name)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">تعديل</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">حذف</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
-
-@{ if (Model.ToList().Count < 10)
-    {
-        int id = 0;
-        <a asp-action="Index" asp-route-id="@id">الصفحة الاولى</a> ;
-    }
-    else
-    {
-        <a asp-action="Index" asp-route-id="@Model.ToList().Last().Id">التالي</a> ;
-    }
+@if (Model == null || !Model.Any())
+{
+    <div class="mq-empty">
+        <i class="fa fa-tags"></i>
+        <h2 class="mq-title h4">لا توجد أصناف</h2>
+        <p class="mq-lead mb-0">ابدأ بإضافة صنف جديد لتنظيم المقالات.</p>
+    </div>
 }
+else
+{
+    <div class="mq-table-wrap">
+        <table class="table table-striped table-hover">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Id)</th>
+                    <th>@Html.DisplayNameFor(model => model.Name)</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@Html.DisplayFor(modelItem => item.Id)</td>
+                        <td>@Html.DisplayFor(modelItem => item.Name)</td>
+                        <td>
+                            <div class="mq-actions">
+                                <a asp-action="Edit" asp-route-id="@item.Id">تعديل</a>
+                                <a class="mq-danger" asp-action="Delete" asp-route-id="@item.Id">حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mq-pager">
+    @{ if (Model.ToList().Count < 10)
+        {
+            int id = 0;
+            <a class="btn mq-btn-ghost" asp-action="Index" asp-route-id="@id">الصفحة الاولى</a>
+        }
+        else
+        {
+            <a class="btn mq-btn-ghost" asp-action="Index" asp-route-id="@Model.ToList().Last().Id">التالي</a>
+        }
+    }
+</div>

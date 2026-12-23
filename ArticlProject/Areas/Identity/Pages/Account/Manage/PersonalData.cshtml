@@ -1,0 +1,15 @@
+@page
+@model PersonalDataModel
+@{
+    ViewData["Title"] = "البيانات الشخصية";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h2 class="h4 mb-3">البيانات الشخصية</h2>
+<p>حسابك يحتوي على بيانات شخصية قدمتها عند التسجيل. يمكنك تنزيل نسخة منها أو حذف الحساب.</p>
+<div class="mq-form-actions">
+    <form id="download-data" asp-page="DownloadPersonalData" method="post">
+        <button class="btn btn-primary" type="submit">تنزيل بياناتي</button>
+    </form>
+    <a asp-page="DeletePersonalData" class="btn btn-danger">حذف الحساب</a>
+</div>

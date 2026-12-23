@@ -1,0 +1,23 @@
+@{
+    var success = TempData["SuccessMessage"] as string;
+    var error = TempData["ErrorMessage"] as string;
+}
+@if (!string.IsNullOrWhiteSpace(success) || !string.IsNullOrWhiteSpace(error))
+{
+    <div class="mq-toast-stack" aria-live="polite">
+        @if (!string.IsNullOrWhiteSpace(success))
+        {
+            <div class="mq-toast mq-toast-success" data-mq-toast>
+                <i class="fa fa-check-circle"></i>
+                <span>@success</span>
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="mq-toast mq-toast-error" data-mq-toast>
+                <i class="fa fa-exclamation-circle"></i>
+                <span>@error</span>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,29 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "الملف";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<h2 class="h4 mb-3">الملف</h2>
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mq-inline-status">@Model.StatusMessage</div>
+}
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <div class="mq-field">
+        <label>اسم المستخدم</label>
+        <input class="form-control" value="@Model.Username" disabled />
+    </div>
+    <div class="mq-field">
+        <label asp-for="Input.PhoneNumber"></label>
+        <input asp-for="Input.PhoneNumber" class="form-control" />
+        <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">حفظ</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

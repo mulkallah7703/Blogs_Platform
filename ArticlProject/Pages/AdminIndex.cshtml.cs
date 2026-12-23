@@ -11,27 +11,48 @@ using System.Security.Claims;
 
 namespace ArticlProject.Pages
 {
-    [Authorize]
+    [Authorize(Policy = "Admin")]
     public class AdminIndexModel : PageModel
     {
         private readonly IDataHelper<AuthorPost> dataHelper;
+        private readonly IDataHelper<Category> categoryHelper;
+        private readonly IDataHelper<Author> authorHelper;
+        private readonly IAuthorizationService authorizationService;
 
-        public AdminIndexModel(IDataHelper<AuthorPost> dataHelper)
+        public AdminIndexModel(
+            IDataHelper<AuthorPost> dataHelper,
+            IDataHelper<Category> categoryHelper,
+            IDataHelper<Author> authorHelper,
+            IAuthorizationService authorizationService)
         {
             this.dataHelper = dataHelper;
+            this.categoryHelper = categoryHelper;
+            this.authorHelper = authorHelper;
+            this.authorizationService = authorizationService;
         }
 
         public int AllPost { get; set; }
         public int PostLastMouth { get; set; }
         public int PostThisYear { get; set; }
-        public void OnGet()
+        public int CategoryCount { get; set; }
+        public int AuthorCount { get; set; }
+        public bool IsAdmin { get; set; }
+        public int? OwnAuthorId { get; set; }
+
+        public async Task OnGetAsync()
         {
             var datem = DateTime.Now.AddMonths(-1);
             var datey = DateTime.Now.AddYears(-1);
             var userid = User.FindFirst(ClaimTypes.NameIdentifier).Value;
-            AllPost = dataHelper.GetDataByUser(userid).Count;
-            PostLastMouth = dataHelper.GetDataByUser(userid).Where(x => x.AddedDate >= datem).Count();
-            PostThisYear = dataHelper.GetDataByUser(userid).Where(x => x.AddedDate >= datey).Count();
+            IsAdmin = (await authorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+
+            var posts = IsAdmin ? dataHelper.GetAllData() : dataHelper.GetDataByUser(userid);
+            AllPost = posts.Count;
+            PostLastMouth = posts.Where(x => x.AddedDate >= datem).Count();
+            PostThisYear = posts.Where(x => x.AddedDate >= datey).Count();
+            CategoryCount = categoryHelper.GetAllData().Count;
+            AuthorCount = authorHelper.GetAllData().Count;
+            OwnAuthorId = authorHelper.GetAllData().Where(x => x.UserId == userid).Select(x => (int?)x.Id).FirstOrDefault();
         }
     }
 }

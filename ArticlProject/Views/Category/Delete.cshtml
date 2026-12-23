@@ -5,24 +5,24 @@
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">حذف الصنف الحالي</h1>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">الأصناف</div>
+        <h1 class="mq-title">حذف الصنف الحالي</h1>
+        <p class="mq-lead mb-0">هل انت متأكد من هذا الاجراء ؟ تذكر لايمكن استعادة البيانات</p>
+    </div>
+</div>
 
-<h3 style="font-family:Cairo">هل انت متأكد من هذا الاجراء ؟ تذكر لايمكن استعادة البيانات</h3>
-<div>
-    <h4 style="font-family:Cairo">معلومات الصنف</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Name)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Name)
-        </dd>
+<div class="mq-panel mq-danger-panel">
+    <h2 class="h5">معلومات الصنف</h2>
+    <dl class="mq-dl">
+        <dt>@Html.DisplayNameFor(model => model.Name)</dt>
+        <dd>@Html.DisplayFor(model => model.Name)</dd>
     </dl>
-    
-    <form asp-action="Delete">
+
+    <form asp-action="Delete" class="mq-form-actions">
         <input type="hidden" asp-for="Id" />
-        <input type="submit" value="حذف" class="btn btn-danger" /> |
-        <a asp-action="Index">الرجوع الى الاصناف</a>
+        <input type="submit" value="حذف" class="btn btn-danger" />
+        <a class="btn mq-btn-ghost" asp-action="Index">الرجوع الى الاصناف</a>
     </form>
 </div>

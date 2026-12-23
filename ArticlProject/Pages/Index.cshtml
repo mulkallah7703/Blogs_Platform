@@ -1,156 +1,307 @@
 ﻿@page
 @model IndexModel
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authorization
+@inject SignInManager<IdentityUser> SignInManager
+@inject IAuthorizationService AuthorizationService
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "الرئيسية";
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = false;
+    if (isSignedIn)
+    {
+        isAdmin = (await AuthorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+    }
 }
 
-<header class="text-center text-white bg-primary masthead">
+<section class="mq-hero">
     <div class="container">
-        <img class="img-fluid d-block mx-auto mb-5" src="~/img/profile.png">
-        <h1 style="font-family: Cairo, sans-serif;">مقالاتي</h1>
-        <hr class="star-light">
-        <h2 class="font-weight-light mb-0" style="font-family: Cairo, sans-serif;">مرحبا بك في موقع مقالاتي</h2>
-        <h2 class="font-weight-light mb-0" style="font-family: Cairo, sans-serif;margin: 11px;font-size: 21px;">&nbsp; :) يسعدنا انضمامك معنا&nbsp;</h2>
-    </div><button class="btn btn-primary" type="button" style="width: 254.5625px;background: var(--bs-blue);font-family: Cairo, sans-serif;height: 50px;margin: 5px;"><i class="fa fa-sign-in"></i><span style="margin: 15px;">انضم الان&nbsp;</span></button>
-</header>
-
-<section id="portfolio" class="portfolio">
-    <div class="container">
-        <h2 class="text-uppercase text-center text-secondary bounce animated" style="font-family: Cairo, sans-serif;">اخر المقالات</h2>
-        <div>
-            <nav class="navbar navbar-dark navbar-expand-lg bg-secondary navigation-clean-search" style="margin: 20px;">
-                <div class="container">
-                    <button data-bs-toggle="collapse" class="navbar-toggler" data-bs-target="#navcol-1"><span class="visually-hidden">Toggle navigation</span><span class="navbar-toggler-icon"></span></button>
-                    <div class="collapse navbar-collapse" id="navcol-1">
-                        <ul class="navbar-nav">
-                            <li class="nav-item"></li>
-                            <li class="nav-item"></li>
-                            <li class="nav-item"></li>
-                        </ul>
-
-                        <form class="me-auto search-form" target="_self">
-                            <div class="d-flex align-items-center">
-                                <label class="form-label d-flex mb-0" for="search-field">
-                                    <i class="fa fa-search"></i>
-                                </label>
-                                <input type="hidden" value="Search" name="LoadState" />
-
-                                <input class="form-control search-field" type="search" id="search-field" name="search" placeholder="ابحث عن مقالة" style="font-family: Cairo, sans-serif;">
-                                <input type="submit" class="form-control bg-danger btn-secondary" value="بحث" />
-                            </div>
-                        </form>
-
-                        <ul class="navbar-nav">
-                            @{
-                                foreach (var item in Model.ListOfCategory)
-                                {
-                                    <form method="get">
-                                        <input type="hidden" value="ByCategory" name="LoadState" />
-                                    <li class="nav-item m-1 ">
-                                        <input type="submit" class="form-control m-2" name="CategoryName" value="@item.Name" style="font-family: Cairo, sans-serif;" />
-                                    </li>
-                                    </form>
-                                }
-                            }
-                            <form method="get">
-                                <input type="hidden" value="All" name="LoadState" />
-                            <li class="nav-item m-1">
-                                <input type="submit" class="form-control m-2" value="جميع الاصناف" style="font-family: Cairo, sans-serif;" />
-                            </li>
-                            </form>
-                        </ul>
-                    </div>
-                </div>
-            </nav>
-        </div>
-        <hr class="star-dark mb-5">
-        <div class="row row-cols-3" id="datasection">
-
-            @{
-
-                foreach (var item in Model.ListOfPost)
+        <div class="mq-hero-card">
+            <div class="mq-hero-copy">
+                <div class="mq-live-badge"><span class="mq-pulse" aria-hidden="true"></span> منصة معرفية عربية حديثة</div>
+                @if (isSignedIn)
                 {
-                    <div class="col" data-bss-hover-animate="pulse" style="margin: 0;margin-top: 10px;">
-                        <div class="card" style="margin: 10;">
-                            <img class="card-img-top w-100 d-block" src="~/Images/@item.PostImageUrl">
-                            <div class="card-body">
-                                <h4 class="text-center card-title" style="font-family: Cairo, sans-serif;">@item.PostTitle</h4><a class="btn btn-primary float-end" role="button" style="font-family: Cairo, sans-serif;width: 149.875px;" asp-page="/Article" asp-route-id="@item.Id">قراءة</a>
-                            </div>
-                        </div>
+                    <div class="mq-welcome-badge">
+                        مرحباً، <bdi>@User.Identity.Name</bdi>
+                        <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
+                    </div>
+                    <h1>معرفة تُكتب لتُقرأ بهدوء.</h1>
+                    <p>أنت داخل المنصة الآن. انشر مقالاً جديداً أو تابع القراءة من مكتبتك.</p>
+                    <div class="mq-hero-actions">
+                        <a class="btn btn-light btn-lg" href="/Post/Create">@(isAdmin ? "انشر مقالاً جديداً" : "انشر مقالاً")</a>
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-outline-light btn-lg" href="/AdminIndex">لوحة التحكم</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-light btn-lg" href="/Post/Index">مقالاتي</a>
+                        }
+                        <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
                     </div>
                 }
-
-
-            }
-
-
-
-        </div>
-    </div>
-    <nav class="text-center float-end" style="font-family: Lato, sans-serif;border-color: var(--bs-red);margin: 10px;">
-        <ul class="pagination">
-            @{
-                <form method="get" class="m-2">
-                    <input type="hidden" value="All" name="LoadState" />
-                    <input type="submit" class="form-control bg-danger" value="الصفحة الاولى" />
-                </form>
-
-                if (Model.ListOfPost.Count > 0)
+                else
                 {
-                    <form method="get" class="m-2">
-                        <input type="hidden" value="Prev" name="LoadState" />
-                        <input type="hidden" value="@Model.ListOfPost.First().Id" name="id" />
-                        <input type="submit" class="form-control bg-danger" value="السابق" />
-                    </form>
+                    <h1>مقالات عربية بمعايير مجلة حديثة.</h1>
+                    <p>اقرأ بحرية. وللنشر تحتاج حساباً حتى تبقى مقالاتك مرتبطة باسمك.</p>
+                    <div class="mq-hero-actions">
+                        <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register">انضم الآن</a>
+                        <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
+                        <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
+                    </div>
                 }
-                if (Model.ListOfPost.Count == Model.NoOfItem)
-                {
-                    <form method="get" class="m-2">
-                        <input type="hidden" value="Next" name="LoadState" />
-                        <input type="hidden" value="@Model.ListOfPost.Last().Id" name="id" />
-                        <input type="submit" class="form-control bg-info" value="التالي" />
-                    </form>
-                }
-
-            }
-
-        </ul>
-    </nav>
-</section>
-<section class="text-white bg-primary mb-0" id="about">
-    <div class="container">
-        <h2 class="text-uppercase text-center text-white" style="font-family: Cairo, sans-serif;">حول الموقع</h2>
-        <hr class="star-light mb-5">
-        <div class="row align-items-center">
-            <div class="col">
-                <p class="lead text-center" style="font-family: Cairo, sans-serif;">نحن نوفر لك الدعم الكامل لنشر مقالاتك ومشاركتها مع الاخرين . حيث ان موقع مقالتي يضمن لك كافة الحقوق للمقالات التي تنشرها&nbsp; على الموقع&nbsp;</p>
+            </div>
+            <div class="mq-hero-visual" aria-hidden="true">
+                <span></span><span></span><span></span>
             </div>
         </div>
-        <div class="text-center mt-4"><a class="btn btn-outline-light btn-xl" role="button" href="#"><i class="fa fa-american-sign-language-interpreting me-2"></i><span style="font-family: Cairo, sans-serif;">اشترك الان وانضم معنا&nbsp;</span></a></div>
     </div>
 </section>
-<section id="contact">
+
+<section id="portfolio" class="mq-section">
     <div class="container">
-        <h2 class="text-uppercase text-center text-secondary mb-0" style="font-family: Cairo, sans-serif;">تواصل معنا&nbsp;</h2>
-        <hr class="star-dark mb-5">
+        <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
+            <div>
+                <div class="mq-kicker">المكتبة</div>
+                <h2 class="mq-title">اخر المقالات</h2>
+            </div>
+        </div>
+
+        <div class="mq-toolbar">
+            <form class="mq-search" method="get" action="/#portfolio" target="_self">
+                <label class="visually-hidden" for="search-field">ابحث عن مقالة</label>
+                <input type="hidden" value="Search" name="LoadState" />
+                <input class="form-control search-field" type="search" id="search-field" name="search" placeholder="ابحث عن مقالة">
+                <input type="submit" class="btn btn-primary" value="بحث" />
+            </form>
+            <div class="mq-chips">
+                @{
+                    var activeCategory = HttpContext.Request.Query["CategoryName"].ToString();
+                    var activeLoad = HttpContext.Request.Query["LoadState"].ToString();
+                    foreach (var item in Model.ListOfCategory)
+                    {
+                        <form method="get" action="/#portfolio">
+                            <input type="hidden" value="ByCategory" name="LoadState" />
+                            <input type="submit" class="@(activeLoad == "ByCategory" && activeCategory == item.Name ? "is-active" : null)" name="CategoryName" value="@item.Name" />
+                        </form>
+                    }
+                }
+                <form method="get" action="/#portfolio">
+                    <input type="hidden" value="All" name="LoadState" />
+                    <input type="submit" class="@(string.IsNullOrEmpty(HttpContext.Request.Query["LoadState"].ToString()) || HttpContext.Request.Query["LoadState"].ToString() == "All" ? "is-active" : null)" value="جميع الاصناف" />
+                </form>
+            </div>
+        </div>
+
+        @{
+            var loadState = HttpContext.Request.Query["LoadState"].ToString();
+            var isDefaultView = string.IsNullOrEmpty(loadState) || loadState == "All";
+            var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            ArticlProject.Core.AuthorPost featured = null;
+            var gridPosts = Model.ListOfPost ?? new List<ArticlProject.Core.AuthorPost>();
+            if (isDefaultView && gridPosts.Count > 0)
+            {
+                featured = gridPosts.OrderByDescending(x => x.AddedDate).ThenByDescending(x => x.Id).First();
+                gridPosts = gridPosts.Where(x => x.Id != featured.Id).ToList();
+            }
+        }
+
+        @if (isAdmin)
+        {
+            <div class="mq-admin-bar">
+                <strong>تحكم المدير</strong>
+                <div class="mq-hero-actions">
+                    <a class="btn btn-primary" href="/Post/Create">+ إضافة مقال</a>
+                    <a class="btn mq-btn-ghost" href="/Category/Index">إدارة التصنيفات</a>
+                    <a class="btn mq-btn-ghost" href="/Author/Index">إدارة المستخدمين</a>
+                    <a class="btn mq-btn-ghost" href="/AdminIndex">لوحة التحكم</a>
+                </div>
+            </div>
+        }
+
+        @if (featured != null)
+        {
+            <article class="mq-spotlight">
+                <div class="mq-spotlight-media">
+                    @if (ArticlProject.Code.EditorialHelper.HasRealImage(featured.PostImageUrl))
+                    {
+                        <img src="~/Images/@featured.PostImageUrl" alt="@featured.PostTitle">
+                    }
+                    else
+                    {
+                        <div class="mq-cover-fallback"><span>@(featured.PostCategory ?? "مقال")</span></div>
+                    }
+                </div>
+                <div class="mq-spotlight-body">
+                    <div class="mq-kicker">مقال مميّز</div>
+                    <div class="mq-meta">
+                        @if (!string.IsNullOrWhiteSpace(featured.PostCategory))
+                        {
+                            <span class="mq-badge">@featured.PostCategory</span>
+                        }
+                        <span>@featured.FullName</span>
+                        <span dir="ltr">@featured.AddedDate.ToString("yyyy/MM/dd")</span>
+                        <span>@ArticlProject.Code.EditorialHelper.ReadingTimeLabel(featured.PostDescription)</span>
+                    </div>
+                    <h3 class="mq-title">@featured.PostTitle</h3>
+                    <p class="mq-lead">@ArticlProject.Code.EditorialHelper.Excerpt(featured.PostDescription)</p>
+                    <div class="mq-card-actions">
+                        <a class="btn btn-primary" asp-page="/Article" asp-route-id="@featured.Id">اقرأ المقال ←</a>
+                        @if (isAdmin || (isSignedIn && featured.UserId == currentUserId))
+                        {
+                            <a class="btn mq-btn-ghost" href="/Post/Edit/@featured.Id">تعديل</a>
+                            <a class="btn btn-danger" href="/Post/Delete/@featured.Id">حذف</a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+
+        <div id="datasection">
+            @if (Model.ListOfPost == null || Model.ListOfPost.Count == 0)
+            {
+                <div class="mq-empty">
+                    <i class="fa fa-folder-open-o"></i>
+                    <h3 class="mq-title h4">لا توجد مقالات حالياً</h3>
+                    <p class="mq-lead mb-0">جرّب صنفاً آخر أو عد لاحقاً لقراءة محتوى جديد.</p>
+                </div>
+            }
+            else if (gridPosts.Count > 0)
+            {
+                <div class="mq-grid">
+                    @foreach (var item in gridPosts)
+                    {
+                        <article class="mq-card">
+                            <div class="mq-card-media">
+                                @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.PostImageUrl))
+                                {
+                                    <img src="~/Images/@item.PostImageUrl" alt="@item.PostTitle">
+                                }
+                                else
+                                {
+                                    <div class="mq-cover-fallback"><span>@(item.PostCategory ?? "مقال")</span></div>
+                                }
+                            </div>
+                            <div class="mq-card-body">
+                                <div class="mq-meta">
+                                    @if (!string.IsNullOrWhiteSpace(item.PostCategory))
+                                    {
+                                        <span class="mq-badge">@item.PostCategory</span>
+                                    }
+                                    <span>@item.FullName</span>
+                                </div>
+                                <h3 class="mq-card-title">@item.PostTitle</h3>
+                                <div class="mq-card-actions">
+                                    <a class="btn btn-primary" role="button" asp-page="/Article" asp-route-id="@item.Id">قراءة</a>
+                                    @if (isAdmin || (isSignedIn && item.UserId == currentUserId))
+                                    {
+                                        <a class="btn mq-btn-ghost" href="/Post/Edit/@item.Id">تعديل</a>
+                                        <a class="btn btn-danger" href="/Post/Delete/@item.Id">حذف</a>
+                                    }
+                                </div>
+                            </div>
+                        </article>
+                    }
+                </div>
+            }
+        </div>
+
+        <nav class="mq-pager" aria-label="ترقيم المقالات">
+            <form method="get">
+                <input type="hidden" value="All" name="LoadState" />
+                <input type="submit" value="الصفحة الاولى" />
+            </form>
+            @if (Model.ListOfPost.Count > 0)
+            {
+                <form method="get">
+                    <input type="hidden" value="Prev" name="LoadState" />
+                    <input type="hidden" value="@Model.ListOfPost.First().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber > 1 ? Model.PageNumber - 1 : 1)" name="page" />
+                    @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                    {
+                        <input type="hidden" value="@Model.ActiveCategory" name="CategoryName" />
+                    }
+                    <input type="submit" value="السابق" />
+                </form>
+            }
+            <span class="mq-page-label">الصفحة @Model.PageNumber</span>
+            @if (Model.HasNextPage && Model.ListOfPost.Count > 0)
+            {
+                <form method="get">
+                    <input type="hidden" value="Next" name="LoadState" />
+                    <input type="hidden" value="@Model.ListOfPost.Last().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber + 1)" name="page" />
+                    @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                    {
+                        <input type="hidden" value="@Model.ActiveCategory" name="CategoryName" />
+                    }
+                    <input type="submit" value="التالي" />
+                </form>
+            }
+        </nav>
+    </div>
+</section>
+
+<section class="mq-section" id="about">
+    <div class="container">
+        <div class="mq-about text-center">
+            <div class="mq-kicker text-white-50">حول الموقع</div>
+            <h2 class="mq-title text-white mb-3">حول الموقع</h2>
+            <p class="lead">نحن نوفر لك الدعم الكامل لنشر مقالاتك ومشاركتها مع الاخرين . حيث ان موقع مقالتي يضمن لك كافة الحقوق للمقالات التي تنشرها على الموقع</p>
+            <div class="mt-4">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a class="btn btn-outline-light btn-lg" role="button" href="/Post/Create">
+                        <i class="fa fa-pencil me-2"></i>
+                        انشر مقالاً جديداً
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-light btn-lg" role="button" asp-area="Identity" asp-page="/Account/Register">
+                        <i class="fa fa-american-sign-language-interpreting me-2"></i>
+                        اشترك الان وانضم معنا
+                    </a>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mq-section mq-section-alt" id="contact">
+    <div class="container">
+        <div class="text-center mb-4">
+            <div class="mq-kicker">راسلنا</div>
+            <h2 class="mq-title">تواصل معنا</h2>
+        </div>
         <div class="row">
             <div class="col-lg-8 mx-auto">
-                <form id="contactForm" name="sentMessage" novalidate="novalidate">
-                    <div class="control-group">
-                        <div class="mb-0 form-floating controls pb-2"><input class="form-control" type="text" id="name" required="" placeholder="الاسم" style="font-family: Cairo, sans-serif;"><label class="form-label">Name</label><small class="form-text text-danger help-block"></small></div>
-                    </div>
-                    <div class="control-group">
-                        <div class="mb-0 form-floating controls pb-2"><input class="form-control" type="email" id="email" required="" placeholder="Email Address" style="font-family: Cairo, sans-serif;"><label class="form-label">Email Address</label><small class="form-text text-danger help-block"></small></div>
-                    </div>
-                    <div class="control-group">
-                        <div class="mb-0 form-floating controls pb-2"><input class="form-control" type="tel" id="phone" required="" placeholder="Phone Number" style="font-family: Cairo, sans-serif;"><label class="form-label">Phone Number</label><small class="form-text text-danger help-block"></small></div>
-                    </div>
-                    <div class="control-group">
-                        <div class="mb-5 form-floating controls pb-2"><textarea class="form-control" id="message" required="" placeholder="Message" style="height: 150px;font-family: Cairo, sans-serif;"></textarea><label class="form-label">Message</label><small class="form-text text-danger help-block"></small></div>
-                    </div>
-                    <div id="success"></div>
-                    <div><button class="btn btn-primary float-end btn-xl" id="sendMessageButton" type="submit" style="font-family: Cairo, sans-serif;">ارسل</button></div>
-                </form>
+                <div class="mq-panel">
+                    <form id="contactForm" name="sentMessage" novalidate="novalidate">
+                        <div class="control-group mq-field">
+                            <label class="form-label" for="name">الاسم</label>
+                            <input class="form-control" type="text" id="name" required="" placeholder="الاسم">
+                            <small class="form-text text-danger help-block"></small>
+                        </div>
+                        <div class="control-group mq-field">
+                            <label class="form-label" for="email">البريد الإلكتروني</label>
+                            <input class="form-control" type="email" id="email" required="" placeholder="البريد الإلكتروني">
+                            <small class="form-text text-danger help-block"></small>
+                        </div>
+                        <div class="control-group mq-field">
+                            <label class="form-label" for="phone">رقم الهاتف</label>
+                            <input class="form-control" type="tel" id="phone" required="" placeholder="رقم الهاتف">
+                            <small class="form-text text-danger help-block"></small>
+                        </div>
+                        <div class="control-group mq-field">
+                            <label class="form-label" for="message">الرسالة</label>
+                            <textarea class="form-control" id="message" required="" placeholder="الرسالة"></textarea>
+                            <small class="form-text text-danger help-block"></small>
+                        </div>
+                        <div id="success"></div>
+                        <button class="btn btn-primary" id="sendMessageButton" type="submit">ارسل</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

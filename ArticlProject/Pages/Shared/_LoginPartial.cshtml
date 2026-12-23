@@ -1,26 +1,59 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
+@inject IAuthorizationService AuthorizationService
+@inject ArticlProject.Data.IDataHelper<ArticlProject.Core.Author> AuthorData
 
-<ul class="navbar-nav mx-auto">
+<ul class="navbar-nav mq-auth">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item px-2">
-        <a asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">Hello @User.Identity.Name!</a>
-    </li>
-    <li class="nav-item px-2">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post" >
-            <button  type="submit" class="nav-link btn btn-link text-dark">تسجيل الخروج</button>
-        </form>
+    var isAdmin = (await AuthorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var ownAuthor = AuthorData.GetAllData().FirstOrDefault(x => x.UserId == userId);
+    <li class="nav-item dropdown">
+        <button class="mq-userchip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            مرحباً، <bdi>@User.Identity.Name</bdi>
+            <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-start mq-profile-menu">
+            @if (isAdmin)
+            {
+                <li><a class="dropdown-item" href="/AdminIndex">لوحة التحكم</a></li>
+            }
+            else
+            {
+                <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">ملفي الشخصي</a></li>
+                <li><a class="dropdown-item" href="/Post/Index">مقالاتي</a></li>
+            }
+            @if (ownAuthor != null)
+            {
+                <li><a class="dropdown-item" asp-controller="Author" asp-action="Edit" asp-route-id="@ownAuthor.Id">تعديل الملف الشخصي</a></li>
+            }
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">إعدادات الحساب</a></li>
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Email">تغيير الإيميل</a></li>
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">تغيير كلمة المرور</a></li>
+            @if (isAdmin)
+            {
+                <li><a class="dropdown-item" href="/Post/Create">انشر مقالاً جديداً</a></li>
+            }
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                    <button type="submit" class="dropdown-item">تسجيل الخروج</button>
+                </form>
+            </li>
+        </ul>
     </li>
 }
 else
 {
-    <li class="nav-item px-2">
-        <a  asp-area="Identity" asp-page="/Account/Register">اشتراك </a>
+    <li class="nav-item">
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">انضم الآن</a>
     </li>
-    <li class="nav-item px-2">
-        <a  asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
+    <li class="nav-item">
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
     </li>
 }
 </ul>

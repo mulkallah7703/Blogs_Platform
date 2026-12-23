@@ -5,30 +5,28 @@
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">تعديل صنف حالي</h1>
-
-<h4 style="font-family:Cairo">الصنف</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            <input type="hidden" asp-for="Id" />
-            <div class="form-group">
-                <label asp-for="Name" class="control-label"></label>
-                <input value="@Model.Name" asp-for="Name" class="form-control" />
-                <span asp-validation-for="Name" class="text-danger"></span>
-            </div>
-            <br />
-            <div class="form-group">
-                <input type="submit" value="حفظ" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">الأصناف</div>
+        <h1 class="mq-title">تعديل صنف حالي</h1>
+        <p class="mq-lead mb-0">الصنف</p>
     </div>
 </div>
-<br />
-<div>
-    <a asp-action="Index">الرجوع الى الاصناف</a>
+
+<div class="mq-form-card mq-form-card-wide">
+    <form asp-action="Edit">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <input type="hidden" asp-for="Id" />
+        <div class="form-group mq-field">
+            <label asp-for="Name" class="control-label"></label>
+            <input value="@Model.Name" asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-form-actions">
+            <input type="submit" value="حفظ" class="btn btn-primary" />
+            <a class="btn mq-btn-ghost" asp-action="Index">الرجوع الى الاصناف</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {

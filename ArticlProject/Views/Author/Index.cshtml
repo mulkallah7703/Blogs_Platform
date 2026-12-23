@@ -1,89 +1,100 @@
 ﻿@model IEnumerable<ArticlProject.Core.Author>
+@inject ArticlProject.Data.IDataHelper<ArticlProject.Core.AuthorPost> postHelper
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> userManager
 
 @{
     ViewData["Title"] = "البيانات";
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
+    var posts = postHelper.GetAllData();
 }
 
-<h1 style="font-family:Cairo">بيانات الناشرون</h1>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">الإدارة</div>
+        <h1 class="mq-title">بيانات الناشرون</h1>
+    </div>
+</div>
 
-<form method="get" asp-action="Search">
-    <input type="search" name="SearchItem" class="search-field" />
-    <input type="submit" value="بحث" class="btn-primary" />
-</form>
-<table class="table table-striped hover">
-    <thead>
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.UserId)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.UserName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.FullName)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.ProfileImageUrl)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Bio)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Facbook)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Instagram)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Twitter)
-            </th>
-            <th></th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
+<div class="mq-toolbar">
+    <form method="get" asp-action="Search" class="mq-search">
+        <input type="search" name="SearchItem" class="form-control search-field" placeholder="ابحث عن ناشر أو بريد إلكتروني" />
+        <input type="submit" value="بحث" class="btn btn-primary" />
+    </form>
+</div>
+
+@if (Model == null || !Model.Any())
+{
+    <div class="mq-empty">
+        <i class="fa fa-users"></i>
+        <h2 class="mq-title h4">لا يوجد ناشرون</h2>
+    </div>
+}
+else
+{
+    <div class="mq-table-wrap">
+        <table class="table table-striped hover">
+            <thead>
+                <tr>
+                    <th>الصورة</th>
+                    <th>الاسم الكامل</th>
+                    <th>البريد الإلكتروني</th>
+                    <th>الصلاحية</th>
+                    <th>عدد المقالات</th>
+                    <th>الإجراءات</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var role = "ناشر";
+                    var identityUser = userManager.FindByIdAsync(item.UserId).GetAwaiter().GetResult();
+                    if (identityUser != null)
+                    {
+                        var claims = userManager.GetClaimsAsync(identityUser).GetAwaiter().GetResult();
+                        if (claims.Any(c => c.Type == "Admin" && c.Value == "Admin"))
+                        {
+                            role = "مدير النظام";
+                        }
+                    }
+                    var count = posts.Count(x => x.AuthorId == item.Id || x.UserId == item.UserId);
+                    <tr>
+                        <td>
+                            @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.ProfileImageUrl))
+                            {
+                                <img src="~/Images/@item.ProfileImageUrl" class="mq-thumb mq-avatar" alt="@item.FullName" />
+                            }
+                            else
+                            {
+                                <span class="mq-monogram mq-monogram-sm" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(item.FullName)</span>
+                            }
+                        </td>
+                        <td>@item.FullName</td>
+                        <td><bdi>@item.UserName</bdi></td>
+                        <td><span class="mq-badge">@role</span></td>
+                        <td>@count</td>
+                        <td>
+                            <div class="mq-actions">
+                                <a asp-action="Details" asp-route-id="@item.Id">تفاصيل</a>
+                                <a asp-action="Edit" asp-route-id="@item.Id">تعديل</a>
+                                <a class="mq-danger" asp-action="Delete" asp-route-id="@item.Id">حذف</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<div class="mq-pager">
+    @{ if (Model.ToList().Count < 10)
         {
-            <tr>
-                <td>
-                    @Html.DisplayFor(modelItem => item.UserId)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.UserName)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.FullName)
-                </td>
-                <td>
-                    <img src="~/Images/@item.ProfileImageUrl" class="rounded-circle" width="50" height="50" />
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Bio)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Facbook)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Instagram)
-                </td>
-                <td>
-                    @Html.DisplayFor(modelItem => item.Twitter)
-                </td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                </td>
-            </tr>
+            int id = 0;
+            <a class="btn mq-btn-ghost" asp-action="Index" asp-route-id="@id">الصفحة الاولى</a>
         }
-    </tbody>
-</table>
-@{ if (Model.ToList().Count < 10)
-    {
-        int id = 0;
-        <a asp-action="Index" asp-route-id="@id">الصفحة الاولى</a> ;
+        else
+        {
+            <a class="btn mq-btn-ghost" asp-action="Index" asp-route-id="@Model.ToList().Last().Id">التالي</a>
+        }
     }
-    else
-    {
-        <a asp-action="Index" asp-route-id="@Model.ToList().Last().Id">التالي</a> ;
-    }
-}
+</div>

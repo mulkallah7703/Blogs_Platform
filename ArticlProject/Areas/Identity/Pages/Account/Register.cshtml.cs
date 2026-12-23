@@ -50,21 +50,22 @@ namespace ArticlProject.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required]
+            [Required(ErrorMessage = "الاسم الكامل مطلوب")]
             [DataType(DataType.Text)]
             [Display(Name = "اسمك الكامل")]
             public string FullName { get; set; }
-            [Required]
-            [EmailAddress]
+            [Required(ErrorMessage = "البريد الإلكتروني مطلوب")]
+            [EmailAddress(ErrorMessage = "صيغة البريد الإلكتروني غير صحيحة")]
             [Display(Name = "الايميل")]
             public string Email { get; set; }
 
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [Required(ErrorMessage = "كلمة السر مطلوبة")]
+            [StringLength(100, ErrorMessage = "كلمة السر يجب أن تكون بين {2} و {1} خانات.", MinimumLength = 6)]
             [DataType(DataType.Password)]
             [Display(Name = "كلمة السر")]
             public string Password { get; set; }
 
+            [Required(ErrorMessage = "تأكيد كلمة السر مطلوب")]
             [DataType(DataType.Password)]
             [Display(Name = "تأكيد كلمة السر")]
             [Compare("Password", ErrorMessage = "كلة السر لابد ان تكون متطابقة.")]

@@ -4,18 +4,25 @@
     ViewData["Title"] = "تأكيد عملية التسجيل";
 }
 
-<h1 class="container" style="font-family:Cairo;direction:rtl">@ViewData["Title"]</h1>
-@{
-    if (@Model.DisplayConfirmAccountLink)
-    {
-<p class="container"  style="font-family:Cairo;direction:rtl">
-     <a id="confirm-link" href="@Model.EmailConfirmationUrl">اضغط هنا لتأكديد عملية الاشتراك</a>
-</p>
-    }
-    else
-    {
-<p class="container" tyle="font-family:Cairo;direction:rtl">
-        الرجاء قراءة صندوق الوراد لغرض تأكيد عملية الاشتراك
-</p>
-    }
-}
+<section class="mq-page">
+    <div class="container">
+        <div class="mq-status">
+            <i class="fa fa-envelope-open-o"></i>
+            <h1 class="mq-title">@ViewData["Title"]</h1>
+            @{
+                if (@Model.DisplayConfirmAccountLink)
+                {
+                    <p>
+                        <a id="confirm-link" class="btn btn-primary btn-lg" href="@Model.EmailConfirmationUrl">اضغط هنا لتأكيد حسابك الآن</a>
+                    </p>
+                }
+                else
+                {
+                    <p class="mq-lead mb-0">
+                        الرجاء قراءة صندوق الوراد لغرض تأكيد عملية الاشتراك
+                    </p>
+                }
+            }
+        </div>
+    </div>
+</section>

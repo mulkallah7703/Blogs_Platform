@@ -62,7 +62,7 @@ namespace ArticlProject.Data.SqlServerEF
         {
             if (db.Database.CanConnect())
             {
-                return db.AuthorPost.Where(x => x.Id == Id).First();
+                return db.AuthorPost.Where(x => x.Id == Id).FirstOrDefault();
             }
             else
             {

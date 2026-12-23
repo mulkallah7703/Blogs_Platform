@@ -5,59 +5,42 @@
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">التفاصيل</h1>
-
-<div>
-    <h4 style="font-family:Cairo">تفاصيل المشاركة</h4>
-    <hr />
-    <dl class="row">
-        
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UserName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UserName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostCategory)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostCategory)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostTitle)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostTitle)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostDescription)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostDescription)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostImageUrl)
-        </dt>
-        <dd class="col-sm-10">
-            <img src="~/Images/@Model.PostImageUrl" class="img-fluid" />
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AddedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AddedDate)
-        </dd>
-        
-    </dl>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">المشاركات</div>
+        <h1 class="mq-title">التفاصيل</h1>
+        <p class="mq-lead mb-0">تفاصيل المشاركة</p>
+    </div>
 </div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model.Id">تعديل</a> |
-    <a asp-action="Index">الرجوع الى المشاركات</a>
+
+<div class="mq-panel">
+    <dl class="mq-dl">
+        <dt>@Html.DisplayNameFor(model => model.UserName)</dt>
+        <dd>@Html.DisplayFor(model => model.UserName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.FullName)</dt>
+        <dd>@Html.DisplayFor(model => model.FullName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostCategory)</dt>
+        <dd>@Html.DisplayFor(model => model.PostCategory)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostTitle)</dt>
+        <dd>@Html.DisplayFor(model => model.PostTitle)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostDescription)</dt>
+        <dd>@Html.DisplayFor(model => model.PostDescription)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostImageUrl)</dt>
+        <dd>
+            @if (ArticlProject.Code.EditorialHelper.HasRealImage(Model.PostImageUrl))
+            {
+                <img src="~/Images/@Model.PostImageUrl" class="mq-article-cover" alt="@Model.PostTitle" />
+            }
+            else
+            {
+                <div class="mq-cover-fallback mq-article-cover"><span>@(Model.PostCategory ?? "مقال")</span></div>
+            }
+        </dd>
+        <dt>@Html.DisplayNameFor(model => model.AddedDate)</dt>
+        <dd>@Html.DisplayFor(model => model.AddedDate)</dd>
+    </dl>
+    <div class="mq-form-actions">
+        <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">تعديل</a>
+        <a class="btn mq-btn-ghost" asp-action="Index">الرجوع الى المشاركات</a>
+    </div>
 </div>

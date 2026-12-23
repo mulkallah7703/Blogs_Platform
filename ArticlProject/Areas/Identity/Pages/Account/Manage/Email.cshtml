@@ -1,0 +1,29 @@
+@page
+@model EmailModel
+@{
+    ViewData["Title"] = "البريد الإلكتروني";
+    ViewData["ActivePage"] = ManageNavPages.Email;
+}
+
+<h2 class="h4 mb-3">تغيير الإيميل</h2>
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="mq-inline-status">@Model.StatusMessage</div>
+}
+<form id="email-form" method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mq-field">
+        <label>البريد الحالي</label>
+        <input class="form-control" value="@Model.Email" disabled />
+    </div>
+    <div class="mq-field">
+        <label asp-for="Input.NewEmail"></label>
+        <input asp-for="Input.NewEmail" class="form-control" />
+        <span asp-validation-for="Input.NewEmail" class="text-danger"></span>
+    </div>
+    <button id="change-email-button" type="submit" asp-page-handler="ChangeEmail" class="btn btn-primary">تغيير الإيميل</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

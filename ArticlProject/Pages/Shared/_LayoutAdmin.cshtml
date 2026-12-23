@@ -3,109 +3,74 @@
 @inject IAuthorizationService AuthorizationService
 @inject ArticlProject.Data.IDataHelper<ArticlProject.Core.Author> datahelper
 @{
-    var userid = User.FindFirst(ClaimTypes.NameIdentifier).Value;
-    int id = datahelper.GetAllData().Where(x => x.UserId == userid).Select(x => x.Id).First();
-    var result = AuthorizationService.AuthorizeAsync(User, "Admin");
-
+    var userid = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var ownAuthorId = datahelper.GetAllData().Where(x => x.UserId == userid).Select(x => (int?)x.Id).FirstOrDefault();
+    var isAdmin = (await AuthorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+    var shellTitle = isAdmin ? "لوحة التحكم" : "مقالاتي";
 }
 <!DOCTYPE html>
-<html style="font-family: Cairo, sans-serif;">
-
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, shrink-to-fit=no">
-    <title>مقالتي</title>
+    <title>@(ViewData["Title"] ?? shellTitle) - مقالاتي</title>
     <meta name="description" content="موقع يسمح لك بنشر مقالات ومشاركتها مع الاخرين">
-    <link rel="stylesheet" href="~/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,700">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Cairo&amp;display=swap">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Lora">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito+Sans">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto+Slab:300,400|Roboto:300,400,700">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="~/bootstrap/css/bootstrap.rtl.min.css">
     <link rel="stylesheet" href="~/fonts/font-awesome.min.css">
     <link rel="stylesheet" href="~/fonts/ionicons.min.css">
-    <link rel="stylesheet" href="~/css/Animation-Cards-1.css">
-    <link rel="stylesheet" href="~/css/Animation-Cards.css">
-    <link rel="stylesheet" href="~/css/Article-Cards.css">
-    <link rel="stylesheet" href="~/css/Article-Clean.css">
-    <link rel="stylesheet" href="~/css/Article-List.css">
-    <link rel="stylesheet" href="~/css/Black-Navbar.css">
-    <link rel="stylesheet" href="~/css/dh-card-image-left-dark.css">
-    <link rel="stylesheet" href="~/css/dh-navbar-inverse.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/3.5.2/animate.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.css">
-    <link rel="stylesheet" href="~/css/Login-Form-Clean.css">
-    <link rel="stylesheet" href="~/css/Login-Form-Dark.css">
-    <link rel="stylesheet" href="~/css/Navbar---Apple-1.css">
-    <link rel="stylesheet" href="~/css/Navbar---Apple.css">
-    <link rel="stylesheet" href="~/css/Navigation-with-Button.css">
-    <link rel="stylesheet" href="~/css/Navigation-with-Search.css">
-    <link rel="stylesheet" href="~/css/News-Cards.css">
-    <link rel="stylesheet" href="~/css/Off-Canvas-Sidebar-Drawer-Navbar.css">
-    <link rel="stylesheet" href="~/css/Responsive-UI-Card-02.css">
-    <link rel="stylesheet" href="~/css/Right-Sidebar.css">
-    <link rel="stylesheet" href="~/css/Sidebar-Menu-1.css">
-    <link rel="stylesheet" href="~/css/Sidebar-Menu.css">
-    <link rel="stylesheet" href="~/css/SIdebar-Responsive-2-1.css">
-    <link rel="stylesheet" href="~/css/SIdebar-Responsive-2.css">
-    <link rel="stylesheet" href="~/css/Sidebar-right-opening.css">
-    <link rel="stylesheet" href="~/css/Social-Icons.css">
-    <link rel="stylesheet" href="~/css/Soft-UI-Aside-Navbar.css">
-    <link rel="stylesheet" href="~/css/Studious-sidebar.css">
-    <link rel="stylesheet" href="~/css/Team-Boxed.css">
-    <link rel="stylesheet" href="~/css/Vertical-Left-SideBar-by-Jigar-Mistry.css">
+    <link rel="stylesheet" href="~/css/maqalati.css">
 </head>
-
-<body style="font-family: Cairo;">
-    <nav class="navbar navbar-light navbar-expand-lg navigation-clean-button">
-        <div class="container">
-            <a class="navbar-brand" href="/Index">الرجوع الى الصفحة</a><button data-bs-toggle="collapse" class="navbar-toggler" data-bs-target="#navcol-1"><span class="visually-hidden">Toggle navigation</span><span class="navbar-toggler-icon"></span></button>
-            <div class="collapse navbar-collapse" id="navcol-1">
-                <ul class="navbar-nav me-auto">
-                </ul><span class="navbar-text actions">
-                    <a asp-controller="Author" asp-action="Edit" asp-route-id="@id" class="btn btn-light action-button" role="button" style="margin: 5px;width: 116.7px;margin-right: 0px;font-family: Cairo, sans-serif;">حسابي</a>
-                    @{
-                        if (result.Result.Succeeded)
-                        {
-                            <a class="btn btn-light action-button" role="button" href="/Author/Index" style="margin: 5px;width: 116.7px;margin-right: 0px;font-family: Cairo, sans-serif;">المستخدمين</a>
-
-                        }
-                    }
-                    <a class="btn btn-light action-button" role="button" href="/Post/Index" style="margin: 5px;width: 116.7px;margin-right: 0px;font-family: Cairo, sans-serif;">المقالات</a>
-                    @{
-                        if (result.Result.Succeeded)
-                        {
-                            <a class="btn btn-light action-button" role="button" href="/Category/Index" style="margin: 5px;width: 116.7px;margin-right: 0px;font-family: Cairo, sans-serif;">الاصناف</a>
-
-                        }
-                    }
-                    <a class="btn btn-light action-button" role="button" href="/AdminIndex" style="margin: 5px;width: 116.7px;margin-right: 0px;font-family: Cairo, sans-serif;background: var(--bs-red);">الرئيسة</a>
-                </span>
+<body class="mq-body">
+    <div class="mq-admin">
+        <aside class="mq-sidebar" id="adminSidebar">
+            <a class="mq-side-brand" href="@(isAdmin ? "/AdminIndex" : "/Post/Index")">
+                <span class="mq-brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M5 19.5 8.2 18l9.6-9.6a2.1 2.1 0 0 0 0-3L16.6 4.2a2.1 2.1 0 0 0-3 0L4 13.8 5 19.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M13.2 6.2 17.8 10.8" stroke="currentColor" stroke-width="1.7"/></svg></span>
+                مقالاتي
+            </a>
+            <nav class="mq-side-nav">
+                @if (isAdmin)
+                {
+                    <a href="/AdminIndex" data-mq-match="/adminindex"><i class="fa fa-dashboard"></i> الرئيسة</a>
+                }
+                <a href="/Post/Index" data-mq-match="/post"><i class="fa fa-file-text-o"></i> @(isAdmin ? "المقالات" : "مقالاتي")</a>
+                @if (isAdmin)
+                {
+                    <a href="/Category/Index" data-mq-match="/category"><i class="fa fa-tags"></i> الاصناف</a>
+                    <a href="/Author/Index" data-mq-match="/author/index"><i class="fa fa-users"></i> المستخدمين</a>
+                }
+                @if (ownAuthorId != null)
+                {
+                    <a asp-controller="Author" asp-action="Edit" asp-route-id="@ownAuthorId" data-mq-match="/author/edit"><i class="fa fa-user"></i> تعديل الملف الشخصي</a>
+                }
+                <a href="/Index"><i class="fa fa-home"></i> الرجوع الى الصفحة</a>
+            </nav>
+        </aside>
+        <div class="mq-overlay" data-mq-sidebar-overlay></div>
+        <div class="mq-admin-main">
+            <header class="mq-topbar">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn mq-btn-ghost mq-admin-toggle" type="button" data-mq-sidebar-toggle aria-label="فتح القائمة الجانبية">
+                        <i class="fa fa-bars"></i>
+                    </button>
+                    <strong>@shellTitle</strong>
+                </div>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <span class="mq-userchip"><i class="fa fa-user-circle"></i> @User.Identity.Name</span>
+                    <a class="btn mq-btn-ghost btn-sm" href="/">الموقع</a>
+                </div>
+            </header>
+            <partial name="_Toast" />
+            <div class="mq-admin-content">
+                @RenderBody()
             </div>
         </div>
-    </nav>
-
-    <div class="container" style="font-family:Cairo;direction:rtl">
-        @RenderBody()
     </div>
-    <script src="~/bootstrap/js/bootstrap.min.js"></script>
-    <script src="~/js/bs-init-1.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/aos/2.3.4/aos.js"></script>
-    <script src="~/js/Off-Canvas-Sidebar-Drawer-Navbar.js"></script>
-    <script src="~/js/freelancer.js"></script>
-    <script src="~/js/Off-Canvas-Sidebar-Drawer-Navbar-1.js"></script>
-    <script src="~/js/Studious-sidebar.js"></script>
-    <script src="~/js/bs-init.js"></script>
-    <script src="~/js/chart.min.js"></script>
-    <script src="~/js/Navbar---Apple.js"></script>
-    <script src="~/js/Right-Sidebar.js"></script>
-    <script src="~/js/Sidebar-Menu.js"></script>
-    <script src="~/js/Sidebar-right-opening.js"></script>
-    <script src="~/js/theme.js"></script>
-
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/maqalati.js"></script>
     @RenderSection("Scripts", required: false)
-
 </body>
-
 </html>

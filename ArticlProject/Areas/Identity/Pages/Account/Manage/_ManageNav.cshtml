@@ -1,0 +1,10 @@
+@inject SignInManager<IdentityUser> SignInManager
+@{
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+<ul class="mq-manage-links">
+    <li><a class="@ManageNavPages.IndexNavClass(ViewContext)" asp-page="./Index">الملف</a></li>
+    <li><a class="@ManageNavPages.EmailNavClass(ViewContext)" asp-page="./Email">البريد الإلكتروني</a></li>
+    <li><a class="@ManageNavPages.ChangePasswordNavClass(ViewContext)" asp-page="./ChangePassword">كلمة المرور</a></li>
+    <li><a class="@ManageNavPages.PersonalDataNavClass(ViewContext)" asp-page="./PersonalData">البيانات الشخصية</a></li>
+</ul>

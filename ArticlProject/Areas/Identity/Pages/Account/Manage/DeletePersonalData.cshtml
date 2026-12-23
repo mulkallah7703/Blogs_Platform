@@ -1,0 +1,27 @@
+@page
+@model DeletePersonalDataModel
+@{
+    ViewData["Title"] = "حذف الحساب";
+    ViewData["ActivePage"] = ManageNavPages.PersonalData;
+}
+
+<h2 class="h4 mb-3">حذف الحساب</h2>
+<div class="mq-danger-panel mq-panel">
+    <p>حذف الحساب نهائي ولا يمكن التراجع عنه.</p>
+    <form id="delete-user" method="post">
+        <div asp-validation-summary="All" class="text-danger"></div>
+        @if (Model.RequirePassword)
+        {
+            <div class="mq-field">
+                <label asp-for="Input.Password">كلمة المرور</label>
+                <input asp-for="Input.Password" class="form-control" />
+                <span asp-validation-for="Input.Password" class="text-danger"></span>
+            </div>
+        }
+        <button class="btn btn-danger" type="submit">حذف حسابي وبياناتي</button>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

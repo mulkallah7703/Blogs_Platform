@@ -1,49 +1,49 @@
 ﻿@model ArticlProject.CoreView.AuthorPostView
 @inject ArticlProject.Data.IDataHelper<ArticlProject.Core.Category> datahelper
 @{
-    ViewData["Title"] = "Create";
+    ViewData["Title"] = "مشاركة جديدة";
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">انشاء</h1>
-
-<h4 style="font-family:Cairo">ملعومات المشاركة</h4>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Create" enctype="multipart/form-data">
-            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-            
-            <div class="form-group">
-                <label asp-for="PostCategory" class="control-label"></label>
-                <select asp-for="PostCategory" asp-items="new SelectList(datahelper.GetAllData().Select(x=>x.Name))"  class="form-control" ></select>
-                <span asp-validation-for="PostCategory" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostTitle" class="control-label"></label>
-                <input asp-for="PostTitle" class="form-control" />
-                <span asp-validation-for="PostTitle" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostDescription" class="control-label"></label>
-                <textarea asp-for="PostDescription" class="form-control"></textarea>
-                <span asp-validation-for="PostDescription" class="text-danger"></span>
-            </div>
-            <div class="form-group">
-                <label asp-for="PostImageUrl" class="control-label"></label>
-                <input asp-for="PostImageUrl"  type="file"class="form-control" />
-                <span asp-validation-for="PostImageUrl" class="text-danger"></span>
-            </div>         
-            
-            <div class="form-group">
-                <input type="submit" value="انشاء" class="btn btn-primary" />
-            </div>
-        </form>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">المشاركات</div>
+        <h1 class="mq-title">انشاء</h1>
+        <p class="mq-lead mb-0">ملعومات المشاركة</p>
     </div>
 </div>
 
-<div>
-    <a asp-action="Index">الرجوع الى المشاركات</a>
+<div class="mq-form-card mq-form-card-wide">
+    <form asp-action="Create" enctype="multipart/form-data">
+        <div asp-validation-summary="All" class="text-danger"></div>
+
+        <div class="form-group mq-field">
+            <label asp-for="PostCategory" class="control-label"></label>
+            <select asp-for="PostCategory" asp-items="new SelectList(datahelper.GetAllData().Select(x=>x.Name))" class="form-control"></select>
+            <span asp-validation-for="PostCategory" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostTitle" class="control-label"></label>
+            <input asp-for="PostTitle" class="form-control" />
+            <span asp-validation-for="PostTitle" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostDescription" class="control-label"></label>
+            <textarea asp-for="PostDescription" class="form-control"></textarea>
+            <span asp-validation-for="PostDescription" class="text-danger"></span>
+        </div>
+        <div class="form-group mq-field">
+            <label asp-for="PostImageUrl" class="control-label"></label>
+            <input asp-for="PostImageUrl" type="file" class="form-control" accept="image/*" data-mq-preview="#postCreatePreview" />
+            <span asp-validation-for="PostImageUrl" class="text-danger"></span>
+            <img id="postCreatePreview" class="mq-preview mt-3" alt="معاينة صورة المشاركة" />
+        </div>
+
+        <div class="form-group mq-form-actions">
+            <input type="submit" value="انشاء" class="btn btn-primary" />
+            <a class="btn mq-btn-ghost" asp-action="Index">الرجوع الى المشاركات</a>
+        </div>
+    </form>
 </div>
 
 @section Scripts {
