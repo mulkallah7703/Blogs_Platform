@@ -1,0 +1,27 @@
+@{
+    Layout = "/Pages/Shared/_Layout.cshtml";
+}
+
+<section class="mq-page">
+    <div class="container">
+        <div class="mq-pagehead">
+            <div>
+                <div class="mq-kicker">الحساب</div>
+                <h1 class="mq-title">إعدادات الحساب</h1>
+                <p class="mq-lead mb-0">إدارة بيانات الدخول والخصوصية من مكان واحد.</p>
+            </div>
+        </div>
+        <div class="mq-manage">
+            <aside class="mq-manage-nav">
+                <partial name="_ManageNav" />
+            </aside>
+            <div class="mq-manage-body">
+                @RenderBody()
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @RenderSection("Scripts", required: false)
+}

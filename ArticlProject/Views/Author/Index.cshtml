@@ -1,8 +1,11 @@
 ﻿@model IEnumerable<ArticlProject.Core.Author>
+@inject ArticlProject.Data.IDataHelper<ArticlProject.Core.AuthorPost> postHelper
+@inject Microsoft.AspNetCore.Identity.UserManager<Microsoft.AspNetCore.Identity.IdentityUser> userManager
 
 @{
     ViewData["Title"] = "البيانات";
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
+    var posts = postHelper.GetAllData();
 }
 
 <div class="mq-pagehead">
@@ -14,7 +17,7 @@
 
 <div class="mq-toolbar">
     <form method="get" asp-action="Search" class="mq-search">
-        <input type="search" name="SearchItem" class="form-control search-field" placeholder="ابحث عن ناشر" />
+        <input type="search" name="SearchItem" class="form-control search-field" placeholder="ابحث عن ناشر أو بريد إلكتروني" />
         <input type="submit" value="بحث" class="btn btn-primary" />
     </form>
 </div>
@@ -32,31 +35,36 @@ else
         <table class="table table-striped hover">
             <thead>
                 <tr>
-                    <th>@Html.DisplayNameFor(model => model.UserId)</th>
+                    <th>الصورة</th>
+                    <th>الاسم الكامل</th>
                     <th>البريد الإلكتروني</th>
-                    <th>@Html.DisplayNameFor(model => model.FullName)</th>
-                    <th>@Html.DisplayNameFor(model => model.ProfileImageUrl)</th>
-                    <th>@Html.DisplayNameFor(model => model.Bio)</th>
-                    <th>@Html.DisplayNameFor(model => model.Facbook)</th>
-                    <th>@Html.DisplayNameFor(model => model.Instagram)</th>
-                    <th>@Html.DisplayNameFor(model => model.Twitter)</th>
+                    <th>الصلاحية</th>
+                    <th>عدد المقالات</th>
                     <th>الإجراءات</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var item in Model)
                 {
+                    var role = "ناشر";
+                    var identityUser = userManager.FindByIdAsync(item.UserId).GetAwaiter().GetResult();
+                    if (identityUser != null)
+                    {
+                        var claims = userManager.GetClaimsAsync(identityUser).GetAwaiter().GetResult();
+                        if (claims.Any(c => c.Type == "Admin" && c.Value == "Admin"))
+                        {
+                            role = "مدير النظام";
+                        }
+                    }
+                    var count = posts.Count(x => x.AuthorId == item.Id || x.UserId == item.UserId);
                     <tr>
-                        <td><span class="mq-guid">@Html.DisplayFor(modelItem => item.UserId)</span></td>
-                        <td><bdi>@Html.DisplayFor(modelItem => item.UserName)</bdi></td>
-                        <td>@Html.DisplayFor(modelItem => item.FullName)</td>
                         <td>
                             <img src="@(string.IsNullOrWhiteSpace(item.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.ProfileImageUrl))" class="mq-thumb" alt="@item.FullName" />
                         </td>
-                        <td class="mq-wrap">@(string.IsNullOrWhiteSpace(item.Bio) ? "—" : item.Bio)</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Facbook) ? "—" : item.Facbook)</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Instagram) ? "—" : item.Instagram)</td>
-                        <td>@(string.IsNullOrWhiteSpace(item.Twitter) ? "—" : item.Twitter)</td>
+                        <td>@item.FullName</td>
+                        <td><bdi>@item.UserName</bdi></td>
+                        <td><span class="mq-badge">@role</span></td>
+                        <td>@count</td>
                         <td>
                             <div class="mq-actions">
                                 <a asp-action="Details" asp-route-id="@item.Id">تفاصيل</a>

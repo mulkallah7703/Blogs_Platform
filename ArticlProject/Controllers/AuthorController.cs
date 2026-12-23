@@ -134,7 +134,7 @@ namespace ArticlProject.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize]
-        public ActionResult Edit(int id, CoreView.AuthorView collection)
+        public async Task<ActionResult> Edit(int id, CoreView.AuthorView collection)
         {
             var existing = dataHelper.Find(id);
             if (existing == null)
@@ -157,6 +157,24 @@ namespace ArticlProject.Controllers
                     imageName = filesHelper.UploadFile(collection.ProfileImageUrl, "Images");
                 }
 
+                var newEmail = string.IsNullOrWhiteSpace(collection.UserName) ? existing.UserName : collection.UserName.Trim();
+                if (!string.Equals(newEmail, existing.UserName, StringComparison.OrdinalIgnoreCase))
+                {
+                    var identityUser = await userManager.FindByIdAsync(existing.UserId);
+                    if (identityUser == null)
+                    {
+                        ModelState.AddModelError(string.Empty, "تعذر العثور على حساب الدخول المرتبط بهذا الملف.");
+                        return View(collection);
+                    }
+                    var emailResult = await userManager.SetEmailAsync(identityUser, newEmail);
+                    var nameResult = await userManager.SetUserNameAsync(identityUser, newEmail);
+                    if (!emailResult.Succeeded || !nameResult.Succeeded)
+                    {
+                        ModelState.AddModelError("UserName", "تعذر تحديث البريد الإلكتروني. تأكد أنه غير مستخدم من حساب آخر.");
+                        return View(collection);
+                    }
+                }
+
                 var author = new Author
                 {
                     Id = existing.Id,
@@ -166,21 +184,18 @@ namespace ArticlProject.Controllers
                     Instagram = collection.Instagram,
                     Twitter = collection.Twitter,
                     UserId = existing.UserId,
-                    UserName = collection.UserName,
+                    UserName = newEmail,
                     ProfileImageUrl = imageName
                 };
                 dataHelper.Edit(id, author);
+                TempData["SuccessMessage"] = "تم حفظ الملف الشخصي بنجاح.";
 
-                var result = authorizationService.AuthorizeAsync(User, "Admin");
-                if (result.Result.Succeeded)
+                var result = await authorizationService.AuthorizeAsync(User, "Admin");
+                if (result.Succeeded)
                 {
                     return RedirectToAction(nameof(Index));
-
                 }
-                else
-                {
-                    return Redirect("/AdminIndex");
-                }
+                return Redirect("/AdminIndex");
             }
             catch 
             {
@@ -224,12 +239,17 @@ namespace ArticlProject.Controllers
             }
             try
             {
+                var existing = dataHelper.Find(id);
                 dataHelper.Delete(id);
-                string filePath = "~/Images/" + collection.ProfileImageUrl;
-                if (System.IO.File.Exists(filePath))
+                if (existing != null && !string.IsNullOrWhiteSpace(existing.ProfileImageUrl))
                 {
-                    System.IO.File.Delete(filePath);
+                    var filePath = System.IO.Path.Combine(webHost.WebRootPath, "Images", existing.ProfileImageUrl);
+                    if (System.IO.File.Exists(filePath))
+                    {
+                        System.IO.File.Delete(filePath);
+                    }
                 }
+                TempData["SuccessMessage"] = "تم حذف المستخدم بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
             catch

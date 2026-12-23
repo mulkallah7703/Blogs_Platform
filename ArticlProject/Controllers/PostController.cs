@@ -180,6 +180,7 @@ namespace ArticlProject.Controllers
                     PostImageUrl = filesHelper.UploadFile(collection.PostImageUrl, "Images")
                 };
                 dataHelper.Add(Post);
+                TempData["SuccessMessage"] = "تم نشر المقال بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
             catch
@@ -275,6 +276,7 @@ namespace ArticlProject.Controllers
                     Id = existing.Id
                 };
                 dataHelper.Edit(id, Post);
+                TempData["SuccessMessage"] = "تم حفظ تعديلات المقال بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
             catch
@@ -318,11 +320,15 @@ namespace ArticlProject.Controllers
             try
             {
                 dataHelper.Delete(id);
-                string filePath = "~/Images/" + existing.PostImageUrl;
-                if (System.IO.File.Exists(filePath))
+                if (!string.IsNullOrWhiteSpace(existing.PostImageUrl))
                 {
-                    System.IO.File.Delete(filePath);
+                    var filePath = System.IO.Path.Combine(webHost.WebRootPath, "Images", existing.PostImageUrl);
+                    if (System.IO.File.Exists(filePath))
+                    {
+                        System.IO.File.Delete(filePath);
+                    }
                 }
+                TempData["SuccessMessage"] = "تم حذف المقال بنجاح.";
                 return RedirectToAction(nameof(Index));
             }
             catch

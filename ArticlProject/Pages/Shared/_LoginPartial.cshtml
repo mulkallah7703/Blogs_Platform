@@ -1,19 +1,39 @@
 ﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authorization
+@using System.Security.Claims
 @inject SignInManager<IdentityUser> SignInManager
 @inject UserManager<IdentityUser> UserManager
+@inject IAuthorizationService AuthorizationService
+@inject ArticlProject.Data.IDataHelper<ArticlProject.Core.Author> AuthorData
 
 <ul class="navbar-nav mq-auth">
 @if (SignInManager.IsSignedIn(User))
 {
-    <li class="nav-item">
-        <a class="mq-userchip" asp-area="Identity" asp-page="/Account/Manage/Index" title="Manage">
+    var isAdmin = (await AuthorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+    var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var ownAuthor = AuthorData.GetAllData().FirstOrDefault(x => x.UserId == userId);
+    <li class="nav-item dropdown">
+        <button class="mq-userchip dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
             مرحباً، <bdi>@User.Identity.Name</bdi>
-        </a>
-    </li>
-    <li class="nav-item">
-        <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
-            <button type="submit" class="nav-link btn btn-link">تسجيل الخروج</button>
-        </form>
+            <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-start mq-profile-menu">
+            <li><a class="dropdown-item" href="/AdminIndex">لوحة التحكم</a></li>
+            @if (ownAuthor != null)
+            {
+                <li><a class="dropdown-item" asp-controller="Author" asp-action="Edit" asp-route-id="@ownAuthor.Id">تعديل الملف الشخصي</a></li>
+            }
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">إعدادات الحساب</a></li>
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Email">تغيير الإيميل</a></li>
+            <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">تغيير كلمة المرور</a></li>
+            <li><a class="dropdown-item" href="/Post/Create">انشر مقالاً جديداً</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
+                    <button type="submit" class="dropdown-item">تسجيل الخروج</button>
+                </form>
+            </li>
+        </ul>
     </li>
 }
 else

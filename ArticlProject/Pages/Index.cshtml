@@ -80,6 +80,63 @@
             </div>
         </div>
 
+        @{
+            var loadState = HttpContext.Request.Query["LoadState"].ToString();
+            var isDefaultView = string.IsNullOrEmpty(loadState) || loadState == "All";
+            var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            ArticlProject.Core.AuthorPost featured = null;
+            var gridPosts = Model.ListOfPost ?? new List<ArticlProject.Core.AuthorPost>();
+            if (isDefaultView && gridPosts.Count > 0)
+            {
+                featured = gridPosts.OrderByDescending(x => x.AddedDate).ThenByDescending(x => x.Id).First();
+                gridPosts = gridPosts.Where(x => x.Id != featured.Id).ToList();
+            }
+        }
+
+        @if (isAdmin)
+        {
+            <div class="mq-admin-bar">
+                <strong>تحكم المدير</strong>
+                <div class="mq-hero-actions">
+                    <a class="btn btn-primary" href="/Post/Create">+ إضافة مقال</a>
+                    <a class="btn mq-btn-ghost" href="/Category/Index">إدارة التصنيفات</a>
+                    <a class="btn mq-btn-ghost" href="/Author/Index">إدارة المستخدمين</a>
+                    <a class="btn mq-btn-ghost" href="/AdminIndex">لوحة التحكم</a>
+                </div>
+            </div>
+        }
+
+        @if (featured != null)
+        {
+            <article class="mq-spotlight">
+                <div class="mq-spotlight-media">
+                    <img src="@(string.IsNullOrWhiteSpace(featured.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + featured.PostImageUrl))" alt="@featured.PostTitle">
+                </div>
+                <div class="mq-spotlight-body">
+                    <div class="mq-kicker">مقال مميّز</div>
+                    <div class="mq-meta">
+                        @if (!string.IsNullOrWhiteSpace(featured.PostCategory))
+                        {
+                            <span class="mq-badge">@featured.PostCategory</span>
+                        }
+                        <span>@featured.FullName</span>
+                        <span dir="ltr">@featured.AddedDate.ToString("yyyy/MM/dd")</span>
+                        <span>@ArticlProject.Code.EditorialHelper.ReadingTimeLabel(featured.PostDescription)</span>
+                    </div>
+                    <h3 class="mq-title">@featured.PostTitle</h3>
+                    <p class="mq-lead">@ArticlProject.Code.EditorialHelper.Excerpt(featured.PostDescription)</p>
+                    <div class="mq-card-actions">
+                        <a class="btn btn-primary" asp-page="/Article" asp-route-id="@featured.Id">اقرأ المقال ←</a>
+                        @if (isAdmin || (isSignedIn && featured.UserId == currentUserId))
+                        {
+                            <a class="btn mq-btn-ghost" href="/Post/Edit/@featured.Id">تعديل</a>
+                            <a class="btn btn-danger" href="/Post/Delete/@featured.Id">حذف</a>
+                        }
+                    </div>
+                </div>
+            </article>
+        }
+
         <div id="datasection">
             @if (Model.ListOfPost == null || Model.ListOfPost.Count == 0)
             {
@@ -89,10 +146,10 @@
                     <p class="mq-lead mb-0">جرّب صنفاً آخر أو عد لاحقاً لقراءة محتوى جديد.</p>
                 </div>
             }
-            else
+            else if (gridPosts.Count > 0)
             {
                 <div class="mq-grid">
-                    @foreach (var item in Model.ListOfPost)
+                    @foreach (var item in gridPosts)
                     {
                         <article class="mq-card">
                             <div class="mq-card-media">
@@ -107,7 +164,14 @@
                                     <span>@item.FullName</span>
                                 </div>
                                 <h3 class="mq-card-title">@item.PostTitle</h3>
-                                <a class="btn btn-primary" role="button" asp-page="/Article" asp-route-id="@item.Id">قراءة</a>
+                                <div class="mq-card-actions">
+                                    <a class="btn btn-primary" role="button" asp-page="/Article" asp-route-id="@item.Id">قراءة</a>
+                                    @if (isAdmin || (isSignedIn && item.UserId == currentUserId))
+                                    {
+                                        <a class="btn mq-btn-ghost" href="/Post/Edit/@item.Id">تعديل</a>
+                                        <a class="btn btn-danger" href="/Post/Delete/@item.Id">حذف</a>
+                                    }
+                                </div>
                             </div>
                         </article>
                     }

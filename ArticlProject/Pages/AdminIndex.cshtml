@@ -13,15 +13,42 @@
     <div class="mq-kpi-grid">
         <article class="mq-kpi">
             <div class="mq-kpi-value">@Model.AllPost</div>
-            <div class="mq-kpi-label">مشاركاتك الكلية</div>
-        </article>
-        <article class="mq-kpi">
-            <div class="mq-kpi-value">@Model.PostThisYear</div>
-            <div class="mq-kpi-label">مشاركاتك لهذه السنة</div>
+            <div class="mq-kpi-label">إجمالي المقالات</div>
         </article>
         <article class="mq-kpi">
             <div class="mq-kpi-value">@Model.PostLastMouth</div>
-            <div class="mq-kpi-label">مشاركاتك لهذه الشهر</div>
+            <div class="mq-kpi-label">مقالات آخر شهر</div>
         </article>
+        <article class="mq-kpi">
+            <div class="mq-kpi-value">@Model.PostThisYear</div>
+            <div class="mq-kpi-label">مقالات آخر ١٢ شهراً</div>
+        </article>
+        @if (Model.IsAdmin)
+        {
+            <article class="mq-kpi">
+                <div class="mq-kpi-value">@Model.CategoryCount</div>
+                <div class="mq-kpi-label">إجمالي التصنيفات</div>
+            </article>
+            <article class="mq-kpi">
+                <div class="mq-kpi-value">@Model.AuthorCount</div>
+                <div class="mq-kpi-label">إجمالي الناشرين</div>
+            </article>
+        }
+    </div>
+    <div class="mq-admin-bar mt-4">
+        <strong>إجراءات سريعة</strong>
+        <div class="mq-hero-actions">
+            <a class="btn btn-primary" href="/Post/Create">إضافة مقال</a>
+            <a class="btn mq-btn-ghost" href="/Post/Index">إدارة المقالات</a>
+            @if (Model.IsAdmin)
+            {
+                <a class="btn mq-btn-ghost" href="/Category/Index">إدارة التصنيفات</a>
+                <a class="btn mq-btn-ghost" href="/Author/Index">إدارة المستخدمين</a>
+            }
+            @if (Model.OwnAuthorId != null)
+            {
+                <a class="btn mq-btn-ghost" href="/Author/Edit/@Model.OwnAuthorId">تعديل ملفي الشخصي</a>
+            }
+        </div>
     </div>
 </div>

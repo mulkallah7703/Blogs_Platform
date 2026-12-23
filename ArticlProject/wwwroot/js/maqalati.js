@@ -48,6 +48,35 @@
     });
   });
 
+  document.querySelectorAll("[data-mq-copy-link]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var url = window.location.href;
+      function done() {
+        var toast = document.createElement("div");
+        toast.className = "mq-toast mq-toast-success";
+        toast.innerHTML = "<i class='fa fa-check-circle'></i><span>تم نسخ رابط المقال</span>";
+        var stack = document.querySelector(".mq-toast-stack");
+        if (!stack) {
+          stack = document.createElement("div");
+          stack.className = "mq-toast-stack";
+          document.body.appendChild(stack);
+        }
+        stack.appendChild(toast);
+        setTimeout(function () { toast.remove(); }, 2800);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(done);
+      } else {
+        done();
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-mq-toast]").forEach(function (toast) {
+    setTimeout(function () { toast.classList.add("is-hiding"); }, 3200);
+    setTimeout(function () { toast.remove(); }, 3800);
+  });
+
   var path = (window.location.pathname || "").toLowerCase();
   document.querySelectorAll(".mq-side-nav a[data-mq-match]").forEach(function (link) {
     var match = (link.getAttribute("data-mq-match") || "").toLowerCase();

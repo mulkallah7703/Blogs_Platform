@@ -7,16 +7,30 @@
 <section class="mq-page">
     <div class="container">
         <article class="mq-article">
+            <div class="mq-article-toolbar">
+                <a class="btn mq-btn-ghost" href="/">← العودة للمقالات</a>
+                <button class="btn btn-primary" type="button" data-mq-copy-link>نسخ رابط المقال</button>
+                @if (Model.CanManage)
+                {
+                    <a class="btn mq-btn-ghost" href="/Post/Edit/@Model.authorPost.Id">تعديل</a>
+                    <a class="btn btn-danger" href="/Post/Delete/@Model.authorPost.Id">حذف</a>
+                }
+            </div>
             <div class="mq-kicker">مقالة</div>
             <h1 class="mq-title mb-3">@Model.authorPost.PostTitle</h1>
-            <div class="mq-meta mb-3">
-                <span class="by">بقلم</span>
-                <a href="/AllUsers">@Model.authorPost.FullName</a>
-                @if (!string.IsNullOrWhiteSpace(Model.authorPost.PostCategory))
-                {
-                    <span class="mq-badge">@Model.authorPost.PostCategory</span>
-                }
-                <span class="date" dir="ltr">@Model.authorPost.AddedDate.ToString("yyyy/MM/dd HH:mm")</span>
+            <div class="mq-article-meta">
+                <img class="mq-article-avatar" src="@(string.IsNullOrWhiteSpace(Model.AuthorImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.AuthorImageUrl))" alt="@Model.authorPost.FullName">
+                <div>
+                    <a href="/AllUsers">@Model.authorPost.FullName</a>
+                    <div class="mq-meta">
+                        @if (!string.IsNullOrWhiteSpace(Model.authorPost.PostCategory))
+                        {
+                            <span class="mq-badge">@Model.authorPost.PostCategory</span>
+                        }
+                        <span dir="ltr">@Model.authorPost.AddedDate.ToString("yyyy/MM/dd HH:mm")</span>
+                        <span>@ArticlProject.Code.EditorialHelper.ReadingTimeLabel(Model.authorPost.PostDescription)</span>
+                    </div>
+                </div>
             </div>
             <img class="mq-article-cover mb-4" src="@(string.IsNullOrWhiteSpace(Model.authorPost.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.authorPost.PostImageUrl))" alt="@Model.authorPost.PostTitle">
             <div class="mq-article-body">@Model.authorPost.PostDescription</div>
@@ -26,9 +40,35 @@
                 <a href="#" aria-label="فيسبوك"><i class="icon ion-social-facebook"></i></a>
                 <a href="#" aria-label="سناب شات"><i class="icon ion-social-snapchat"></i></a>
             </div>
-            <div class="text-center mt-4">
-                <a class="btn mq-btn-ghost" href="/">العودة إلى المقالات</a>
-            </div>
         </article>
+
+        @if (Model.RelatedPosts != null && Model.RelatedPosts.Count > 0)
+        {
+            <section class="mq-related">
+                <div class="mq-kicker">المكتبة</div>
+                <h2 class="mq-title h3 mb-3">مقالات ذات صلة</h2>
+                <div class="mq-grid">
+                    @foreach (var item in Model.RelatedPosts)
+                    {
+                        <article class="mq-card">
+                            <div class="mq-card-media">
+                                <img src="@(string.IsNullOrWhiteSpace(item.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.PostImageUrl))" alt="@item.PostTitle">
+                            </div>
+                            <div class="mq-card-body">
+                                <div class="mq-meta">
+                                    @if (!string.IsNullOrWhiteSpace(item.PostCategory))
+                                    {
+                                        <span class="mq-badge">@item.PostCategory</span>
+                                    }
+                                    <span>@item.FullName</span>
+                                </div>
+                                <h3 class="mq-card-title">@item.PostTitle</h3>
+                                <a class="btn btn-primary" asp-page="/Article" asp-route-id="@item.Id">اقرأ المقال ←</a>
+                            </div>
+                        </article>
+                    }
+                </div>
+            </section>
+        }
     </div>
 </section>

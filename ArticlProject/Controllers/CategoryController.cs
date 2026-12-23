@@ -69,6 +69,7 @@ namespace ArticlProject.Controllers
                 var result = dataHelper.Add(collection);
                 if (result == 1)
                 {
+                    TempData["SuccessMessage"] = "تم حفظ الصنف بنجاح.";
                     return RedirectToAction(nameof(Index));
 
                 }
@@ -114,6 +115,7 @@ namespace ArticlProject.Controllers
                 var result = dataHelper.Edit(id, collection);
                 if (result == 1)
                 {
+                    TempData["SuccessMessage"] = "تم تعديل الصنف بنجاح.";
                     return RedirectToAction(nameof(Index));
 
                 }
@@ -155,6 +157,7 @@ namespace ArticlProject.Controllers
                 var result = dataHelper.Delete(id);
                 if (result == 1)
                 {
+                    TempData["SuccessMessage"] = "تم حذف الصنف بنجاح.";
                     return RedirectToAction(nameof(Index));
 
                 }
