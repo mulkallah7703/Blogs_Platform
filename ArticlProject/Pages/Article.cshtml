@@ -19,7 +19,14 @@
             <div class="mq-kicker">مقالة</div>
             <h1 class="mq-title mb-3">@Model.authorPost.PostTitle</h1>
             <div class="mq-article-meta">
-                <img class="mq-article-avatar" src="@(string.IsNullOrWhiteSpace(Model.AuthorImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.AuthorImageUrl))" alt="@Model.authorPost.FullName">
+                @if (ArticlProject.Code.EditorialHelper.HasRealImage(Model.AuthorImageUrl))
+                {
+                    <img class="mq-article-avatar" src="~/Images/@Model.AuthorImageUrl" alt="@Model.authorPost.FullName">
+                }
+                else
+                {
+                    <span class="mq-monogram" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(Model.authorPost.FullName)</span>
+                }
                 <div>
                     <a href="/AllUsers">@Model.authorPost.FullName</a>
                     <div class="mq-meta">
@@ -32,7 +39,14 @@
                     </div>
                 </div>
             </div>
-            <img class="mq-article-cover mb-4" src="@(string.IsNullOrWhiteSpace(Model.authorPost.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.authorPost.PostImageUrl))" alt="@Model.authorPost.PostTitle">
+            @if (ArticlProject.Code.EditorialHelper.HasRealImage(Model.authorPost.PostImageUrl))
+            {
+                <img class="mq-article-cover mb-4" src="~/Images/@Model.authorPost.PostImageUrl" alt="@Model.authorPost.PostTitle">
+            }
+            else
+            {
+                <div class="mq-cover-fallback mq-article-cover mb-4"><span>@(Model.authorPost.PostCategory ?? "مقال")</span></div>
+            }
             <div class="mq-article-body">@Model.authorPost.PostDescription</div>
             <div class="mq-share">
                 <h2 class="h5 mb-0">شارك المقالة</h2>
@@ -52,7 +66,14 @@
                     {
                         <article class="mq-card">
                             <div class="mq-card-media">
-                                <img src="@(string.IsNullOrWhiteSpace(item.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.PostImageUrl))" alt="@item.PostTitle">
+                                @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.PostImageUrl))
+                                {
+                                    <img src="~/Images/@item.PostImageUrl" alt="@item.PostTitle">
+                                }
+                                else
+                                {
+                                    <div class="mq-cover-fallback"><span>@(item.PostCategory ?? "مقال")</span></div>
+                                }
                             </div>
                             <div class="mq-card-body">
                                 <div class="mq-meta">

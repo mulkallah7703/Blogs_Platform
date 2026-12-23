@@ -35,7 +35,14 @@
                 @foreach (var item in Model.ListOfAuthor)
                 {
                     <article class="mq-card mq-author-card">
-                        <img src="@(string.IsNullOrWhiteSpace(item.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.ProfileImageUrl))" alt="@item.FullName">
+                        @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.ProfileImageUrl))
+                        {
+                            <img class="mq-avatar" src="~/Images/@item.ProfileImageUrl" alt="@item.FullName">
+                        }
+                        else
+                        {
+                            <span class="mq-monogram" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(item.FullName)</span>
+                        }
                         <h3>@item.FullName</h3>
                         <p>@item.Bio</p>
                         <div class="mq-social">
@@ -67,14 +74,17 @@
                 <form method="get">
                     <input type="hidden" value="Prev" name="LoadState" />
                     <input type="hidden" value="@Model.ListOfAuthor.First().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber > 1 ? Model.PageNumber - 1 : 1)" name="page" />
                     <input type="submit" value="السابق" />
                 </form>
             }
-            @if (Model.ListOfAuthor.Count == Model.NoOfItem)
+            <span class="mq-page-label">الصفحة @Model.PageNumber</span>
+            @if (Model.HasNextPage && Model.ListOfAuthor.Count > 0)
             {
                 <form method="get">
                     <input type="hidden" value="Next" name="LoadState" />
                     <input type="hidden" value="@Model.ListOfAuthor.Last().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber + 1)" name="page" />
                     <input type="submit" value="التالي" />
                 </form>
             }

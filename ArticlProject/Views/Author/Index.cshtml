@@ -59,7 +59,14 @@ else
                     var count = posts.Count(x => x.AuthorId == item.Id || x.UserId == item.UserId);
                     <tr>
                         <td>
-                            <img src="@(string.IsNullOrWhiteSpace(item.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.ProfileImageUrl))" class="mq-thumb" alt="@item.FullName" />
+                            @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.ProfileImageUrl))
+                            {
+                                <img src="~/Images/@item.ProfileImageUrl" class="mq-thumb mq-avatar" alt="@item.FullName" />
+                            }
+                            else
+                            {
+                                <span class="mq-monogram mq-monogram-sm" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(item.FullName)</span>
+                            }
                         </td>
                         <td>@item.FullName</td>
                         <td><bdi>@item.UserName</bdi></td>

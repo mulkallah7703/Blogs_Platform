@@ -54,7 +54,14 @@ else
                         <td>@Html.DisplayFor(modelItem => item.PostTitle)</td>
                         <td class="mq-wrap">@Html.DisplayFor(modelItem => item.PostDescription)</td>
                         <td>
-                            <img src="@(string.IsNullOrWhiteSpace(item.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.PostImageUrl))" class="mq-thumb" alt="@item.PostTitle" />
+                            @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.PostImageUrl))
+                            {
+                                <img src="~/Images/@item.PostImageUrl" class="mq-thumb" alt="@item.PostTitle" />
+                            }
+                            else
+                            {
+                                <span class="mq-cover-fallback mq-thumb-fallback">@(item.PostCategory ?? "مقال")</span>
+                            }
                         </td>
                         <td dir="ltr">@item.AddedDate.ToString("yyyy/MM/dd HH:mm")</td>
                         <td>

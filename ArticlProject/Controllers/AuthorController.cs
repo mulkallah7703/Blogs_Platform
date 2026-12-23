@@ -195,7 +195,7 @@ namespace ArticlProject.Controllers
                 {
                     return RedirectToAction(nameof(Index));
                 }
-                return Redirect("/AdminIndex");
+                return RedirectToAction(nameof(Edit), new { id });
             }
             catch 
             {

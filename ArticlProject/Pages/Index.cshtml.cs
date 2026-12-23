@@ -25,7 +25,8 @@ namespace ArticlProject.Pages
             _logger = logger;
             this.dataHelperForCategory = dataHelperForCategory;
             this.dataHelperForPost = dataHelperForPost;
-            NoOfItem = 6;
+            NoOfItem = 12;
+            PageNumber = 1;
 
             ListOfCategory = new List<Core.Category>();
             ListOfPost = new List<AuthorPost>();
@@ -33,10 +34,14 @@ namespace ArticlProject.Pages
 
         public List<Core.Category> ListOfCategory { get; set; }
         public List<Core.AuthorPost> ListOfPost { get; set; }
+        public int PageNumber { get; set; }
+        public bool HasNextPage { get; set; }
+        public string ActiveCategory { get; set; }
 
 
-        public void OnGet(string LoadState,string CategoryName,string search,int id)
+        public void OnGet(string LoadState,string CategoryName,string search,int id, int page = 1)
         {
+            PageNumber = page < 1 ? 1 : page;
             GetAllCategory();
 
             if (LoadState == null || LoadState == "All")
@@ -46,6 +51,7 @@ namespace ArticlProject.Pages
             }
             else if (LoadState == "ByCategory")
             {
+                ActiveCategory = CategoryName;
                 GetDataByCategroyName(CategoryName);
             }
             else if (LoadState == "Search")
@@ -54,11 +60,13 @@ namespace ArticlProject.Pages
             }
             else if (LoadState == "Next")
             {
-                GetNextData(id);
+                ActiveCategory = CategoryName;
+                GetNextData(id, CategoryName);
             }
             else if (LoadState == "Prev")
             {
-                GetNextData(id-NoOfItem);
+                ActiveCategory = CategoryName;
+                GetNextData(id-NoOfItem, CategoryName);
             }
         }
 
@@ -71,22 +79,34 @@ namespace ArticlProject.Pages
 
         private void GetALLPost()
         {
-            ListOfPost = dataHelperForPost.GetAllData().Take(NoOfItem).ToList();
+            var all = dataHelperForPost.GetAllData().OrderBy(x => x.Id).ToList();
+            HasNextPage = all.Count > NoOfItem;
+            ListOfPost = all.Take(NoOfItem).ToList();
         }
 
         private void GetDataByCategroyName(string CategoryName)
         {
-            ListOfPost = dataHelperForPost.GetAllData().Where(x=>x.PostCategory== CategoryName).Take(NoOfItem).ToList();
+            var filtered = dataHelperForPost.GetAllData().Where(x=>x.PostCategory== CategoryName).OrderBy(x => x.Id).ToList();
+            HasNextPage = filtered.Count > NoOfItem;
+            ListOfPost = filtered.Take(NoOfItem).ToList();
         }
 
         private void SearchData(string SearchItem)
         {
             ListOfPost = dataHelperForPost.Search(SearchItem);
+            HasNextPage = false;
         }
 
-        private void GetNextData(int id)
+        private void GetNextData(int id, string categoryName)
         {
-            ListOfPost = dataHelperForPost.GetAllData().Where(x => x.Id > id).Take(NoOfItem).ToList();
+            var query = dataHelperForPost.GetAllData().Where(x => x.Id > id);
+            if (!string.IsNullOrWhiteSpace(categoryName))
+            {
+                query = query.Where(x => x.PostCategory == categoryName);
+            }
+            var next = query.OrderBy(x => x.Id).ToList();
+            HasNextPage = next.Count > NoOfItem;
+            ListOfPost = next.Take(NoOfItem).ToList();
         }
     }
 }

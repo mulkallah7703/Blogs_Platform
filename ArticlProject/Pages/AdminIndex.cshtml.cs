@@ -11,7 +11,7 @@ using System.Security.Claims;
 
 namespace ArticlProject.Pages
 {
-    [Authorize]
+    [Authorize(Policy = "Admin")]
     public class AdminIndexModel : PageModel
     {
         private readonly IDataHelper<AuthorPost> dataHelper;

@@ -40,11 +40,27 @@
     });
   }
 
-  document.querySelectorAll("img").forEach(function (img) {
+  document.querySelectorAll("img.mq-avatar, img.mq-article-avatar, img.mq-preview-avatar").forEach(function (img) {
     img.addEventListener("error", function () {
       if (img.getAttribute("data-mq-fallback") === "1") return;
       img.setAttribute("data-mq-fallback", "1");
-      img.src = "/img/profile.png";
+      var mono = document.createElement("span");
+      mono.className = "mq-monogram";
+      mono.setAttribute("aria-hidden", "true");
+      var label = (img.getAttribute("alt") || "م").trim();
+      mono.textContent = label ? label.charAt(0) : "م";
+      img.replaceWith(mono);
+    });
+  });
+
+  document.querySelectorAll(".mq-card-media img, .mq-spotlight-media img, img.mq-article-cover, img.mq-thumb").forEach(function (img) {
+    img.addEventListener("error", function () {
+      if (img.getAttribute("data-mq-fallback") === "1") return;
+      img.setAttribute("data-mq-fallback", "1");
+      var fallback = document.createElement("div");
+      fallback.className = "mq-cover-fallback";
+      fallback.innerHTML = "<span>مقال</span>";
+      img.replaceWith(fallback);
     });
   });
 

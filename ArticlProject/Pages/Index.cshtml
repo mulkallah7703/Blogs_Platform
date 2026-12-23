@@ -16,33 +16,44 @@
 
 <section class="mq-hero">
     <div class="container">
-        <div class="mq-hero-card text-center">
-            <img class="mq-hero-avatar" src="~/img/profile.png" alt="مقالاتي">
-            @if (isSignedIn)
-            {
-                <div class="mq-welcome-badge">
-                    مرحباً، <bdi>@User.Identity.Name</bdi>
-                    <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
-                </div>
-                <h1>مقالاتي</h1>
-                <p>أنت مسجّل الدخول الآن. يمكنك نشر مقال جديد أو إدارة محتواك من لوحة التحكم.</p>
-                <div class="mq-hero-actions">
-                    <a class="btn btn-light btn-lg" href="/Post/Create"><i class="fa fa-pencil"></i> انشر مقالاً جديداً</a>
-                    <a class="btn btn-outline-light btn-lg" href="/AdminIndex">لوحة التحكم</a>
-                    <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
-                </div>
-            }
-            else
-            {
-                <div class="mq-kicker" style="color: rgba(255,255,255,.78);">منصة نشر عربية</div>
-                <h1>مقالاتي</h1>
-                <p>مرحبا بك في موقع مقالاتي. تصفح المقالات بحرية، ولنشر مقالاتك يلزم إنشاء حساب أو تسجيل الدخول.</p>
-                <div class="mq-hero-actions">
-                    <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register"><i class="fa fa-sign-in"></i> انضم الآن</a>
-                    <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
-                    <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
-                </div>
-            }
+        <div class="mq-hero-card">
+            <div class="mq-hero-copy">
+                <div class="mq-live-badge"><span class="mq-pulse" aria-hidden="true"></span> منصة معرفية عربية حديثة</div>
+                @if (isSignedIn)
+                {
+                    <div class="mq-welcome-badge">
+                        مرحباً، <bdi>@User.Identity.Name</bdi>
+                        <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
+                    </div>
+                    <h1>معرفة تُكتب لتُقرأ بهدوء.</h1>
+                    <p>أنت داخل المنصة الآن. انشر مقالاً جديداً أو تابع القراءة من مكتبتك.</p>
+                    <div class="mq-hero-actions">
+                        <a class="btn btn-light btn-lg" href="/Post/Create">@(isAdmin ? "انشر مقالاً جديداً" : "انشر مقالاً")</a>
+                        @if (isAdmin)
+                        {
+                            <a class="btn btn-outline-light btn-lg" href="/AdminIndex">لوحة التحكم</a>
+                        }
+                        else
+                        {
+                            <a class="btn btn-outline-light btn-lg" href="/Post/Index">مقالاتي</a>
+                        }
+                        <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
+                    </div>
+                }
+                else
+                {
+                    <h1>مقالات عربية بمعايير مجلة حديثة.</h1>
+                    <p>اقرأ بحرية. وللنشر تحتاج حساباً حتى تبقى مقالاتك مرتبطة باسمك.</p>
+                    <div class="mq-hero-actions">
+                        <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register">انضم الآن</a>
+                        <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
+                        <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
+                    </div>
+                }
+            </div>
+            <div class="mq-hero-visual" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
         </div>
     </div>
 </section>
@@ -65,17 +76,19 @@
             </form>
             <div class="mq-chips">
                 @{
+                    var activeCategory = HttpContext.Request.Query["CategoryName"].ToString();
+                    var activeLoad = HttpContext.Request.Query["LoadState"].ToString();
                     foreach (var item in Model.ListOfCategory)
                     {
                         <form method="get" action="/#portfolio">
                             <input type="hidden" value="ByCategory" name="LoadState" />
-                            <input type="submit" name="CategoryName" value="@item.Name" />
+                            <input type="submit" class="@(activeLoad == "ByCategory" && activeCategory == item.Name ? "is-active" : null)" name="CategoryName" value="@item.Name" />
                         </form>
                     }
                 }
                 <form method="get" action="/#portfolio">
                     <input type="hidden" value="All" name="LoadState" />
-                    <input type="submit" value="جميع الاصناف" />
+                    <input type="submit" class="@(string.IsNullOrEmpty(HttpContext.Request.Query["LoadState"].ToString()) || HttpContext.Request.Query["LoadState"].ToString() == "All" ? "is-active" : null)" value="جميع الاصناف" />
                 </form>
             </div>
         </div>
@@ -110,7 +123,14 @@
         {
             <article class="mq-spotlight">
                 <div class="mq-spotlight-media">
-                    <img src="@(string.IsNullOrWhiteSpace(featured.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + featured.PostImageUrl))" alt="@featured.PostTitle">
+                    @if (ArticlProject.Code.EditorialHelper.HasRealImage(featured.PostImageUrl))
+                    {
+                        <img src="~/Images/@featured.PostImageUrl" alt="@featured.PostTitle">
+                    }
+                    else
+                    {
+                        <div class="mq-cover-fallback"><span>@(featured.PostCategory ?? "مقال")</span></div>
+                    }
                 </div>
                 <div class="mq-spotlight-body">
                     <div class="mq-kicker">مقال مميّز</div>
@@ -153,7 +173,14 @@
                     {
                         <article class="mq-card">
                             <div class="mq-card-media">
-                                <img src="@(string.IsNullOrWhiteSpace(item.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.PostImageUrl))" alt="@item.PostTitle">
+                                @if (ArticlProject.Code.EditorialHelper.HasRealImage(item.PostImageUrl))
+                                {
+                                    <img src="~/Images/@item.PostImageUrl" alt="@item.PostTitle">
+                                }
+                                else
+                                {
+                                    <div class="mq-cover-fallback"><span>@(item.PostCategory ?? "مقال")</span></div>
+                                }
                             </div>
                             <div class="mq-card-body">
                                 <div class="mq-meta">
@@ -189,14 +216,25 @@
                 <form method="get">
                     <input type="hidden" value="Prev" name="LoadState" />
                     <input type="hidden" value="@Model.ListOfPost.First().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber > 1 ? Model.PageNumber - 1 : 1)" name="page" />
+                    @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                    {
+                        <input type="hidden" value="@Model.ActiveCategory" name="CategoryName" />
+                    }
                     <input type="submit" value="السابق" />
                 </form>
             }
-            @if (Model.ListOfPost.Count == Model.NoOfItem)
+            <span class="mq-page-label">الصفحة @Model.PageNumber</span>
+            @if (Model.HasNextPage && Model.ListOfPost.Count > 0)
             {
                 <form method="get">
                     <input type="hidden" value="Next" name="LoadState" />
                     <input type="hidden" value="@Model.ListOfPost.Last().Id" name="id" />
+                    <input type="hidden" value="@(Model.PageNumber + 1)" name="page" />
+                    @if (!string.IsNullOrWhiteSpace(Model.ActiveCategory))
+                    {
+                        <input type="hidden" value="@Model.ActiveCategory" name="CategoryName" />
+                    }
                     <input type="submit" value="التالي" />
                 </form>
             }

@@ -19,16 +19,20 @@ namespace ArticlProject.Pages
             )
         {
             this.dataHelper = dataHelper;
-            NoOfItem = 6;
+            NoOfItem = 12;
+            PageNumber = 1;
             ListOfAuthor = new List<Core.Author>();
             this.dataHelper = dataHelper;
         }
 
         public List<Core.Author> ListOfAuthor { get; set; }
+        public int PageNumber { get; set; }
+        public bool HasNextPage { get; set; }
 
 
-        public void OnGet(string LoadState,string search, int id)
+        public void OnGet(string LoadState,string search, int id, int page = 1)
         {
+            PageNumber = page < 1 ? 1 : page;
 
             if (LoadState == null || LoadState == "All")
             {
@@ -51,7 +55,9 @@ namespace ArticlProject.Pages
 
         private void GetALLAuthors()
         {
-            ListOfAuthor = dataHelper.GetAllData().Take(NoOfItem).ToList();
+            var all = dataHelper.GetAllData().OrderBy(x => x.Id).ToList();
+            HasNextPage = all.Count > NoOfItem;
+            ListOfAuthor = all.Take(NoOfItem).ToList();
         }
         private void SearchData(string SearchItem)
         {
@@ -60,7 +66,9 @@ namespace ArticlProject.Pages
 
         private void GetNextData(int id)
         {
-            ListOfAuthor = dataHelper.GetAllData().Where(x => x.Id > id).Take(NoOfItem).ToList();
+            var next = dataHelper.GetAllData().Where(x => x.Id > id).OrderBy(x => x.Id).ToList();
+            HasNextPage = next.Count > NoOfItem;
+            ListOfAuthor = next.Take(NoOfItem).ToList();
         }
     }
 }

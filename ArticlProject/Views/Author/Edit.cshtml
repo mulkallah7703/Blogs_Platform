@@ -39,7 +39,14 @@
         <div class="form-group mq-field">
             <label asp-for="ProfileImageUrl" class="control-label"></label>
             <div class="mb-2">
-                <img src="@(string.IsNullOrWhiteSpace(currentImage) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + currentImage))" class="mq-preview mq-preview-avatar is-visible" alt="الصورة الحالية" />
+                @if (ArticlProject.Code.EditorialHelper.HasRealImage(currentImage))
+                {
+                    <img src="~/Images/@currentImage" class="mq-preview mq-preview-avatar is-visible" alt="الصورة الحالية" />
+                }
+                else
+                {
+                    <span class="mq-monogram mq-monogram-lg" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(Model.FullName)</span>
+                }
                 <div class="mq-lead" style="font-size:.9rem;">الصورة الحالية</div>
             </div>
             <input asp-for="ProfileImageUrl" type="file" class="form-control" accept="image/*" data-mq-preview="#authorEditPreview" />

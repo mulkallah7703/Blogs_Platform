@@ -18,7 +18,15 @@
             <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
         </button>
         <ul class="dropdown-menu dropdown-menu-start mq-profile-menu">
-            <li><a class="dropdown-item" href="/AdminIndex">لوحة التحكم</a></li>
+            @if (isAdmin)
+            {
+                <li><a class="dropdown-item" href="/AdminIndex">لوحة التحكم</a></li>
+            }
+            else
+            {
+                <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">ملفي الشخصي</a></li>
+                <li><a class="dropdown-item" href="/Post/Index">مقالاتي</a></li>
+            }
             @if (ownAuthor != null)
             {
                 <li><a class="dropdown-item" asp-controller="Author" asp-action="Edit" asp-route-id="@ownAuthor.Id">تعديل الملف الشخصي</a></li>
@@ -26,7 +34,10 @@
             <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Index">إعدادات الحساب</a></li>
             <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/Email">تغيير الإيميل</a></li>
             <li><a class="dropdown-item" asp-area="Identity" asp-page="/Account/Manage/ChangePassword">تغيير كلمة المرور</a></li>
-            <li><a class="dropdown-item" href="/Post/Create">انشر مقالاً جديداً</a></li>
+            @if (isAdmin)
+            {
+                <li><a class="dropdown-item" href="/Post/Create">انشر مقالاً جديداً</a></li>
+            }
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Page("/", new { area = "" })" method="post">
@@ -39,7 +50,7 @@
 else
 {
     <li class="nav-item">
-        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">اشتراك</a>
+        <a class="nav-link" asp-area="Identity" asp-page="/Account/Register">انضم الآن</a>
     </li>
     <li class="nav-item">
         <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>

@@ -22,7 +22,14 @@
 
 <div class="mq-panel mb-4">
     <div class="d-flex align-items-center gap-3 flex-wrap mb-3">
-        <img src="@(string.IsNullOrWhiteSpace(Model.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.ProfileImageUrl))" class="mq-preview mq-preview-avatar is-visible" alt="@Model.FullName" />
+        @if (ArticlProject.Code.EditorialHelper.HasRealImage(Model.ProfileImageUrl))
+        {
+            <img src="~/Images/@Model.ProfileImageUrl" class="mq-avatar mq-avatar-lg" alt="@Model.FullName" />
+        }
+        else
+        {
+            <span class="mq-monogram mq-monogram-lg" aria-hidden="true">@ArticlProject.Code.EditorialHelper.Initial(Model.FullName)</span>
+        }
         <div>
             <h2 class="mq-title h4 mb-1">@Model.FullName</h2>
             <div class="mq-meta">

@@ -24,6 +24,25 @@ namespace ArticlProject.Code
             return minutes + " دقيقة قراءة";
         }
 
+        public static bool HasRealImage(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                return false;
+            }
+            var name = url.Trim();
+            return !name.EndsWith("profile.png", StringComparison.OrdinalIgnoreCase);
+        }
+
+        public static string Initial(string name)
+        {
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                return "م";
+            }
+            return name.Trim().Substring(0, 1);
+        }
+
         public static string Excerpt(string text, int max = 180)
         {
             if (string.IsNullOrWhiteSpace(text))

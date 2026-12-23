@@ -24,7 +24,14 @@
         <dd>@Html.DisplayFor(model => model.PostDescription)</dd>
         <dt>@Html.DisplayNameFor(model => model.PostImageUrl)</dt>
         <dd>
-            <img src="@(string.IsNullOrWhiteSpace(Model.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.PostImageUrl))" class="img-fluid rounded mb-2" alt="@Model.PostTitle" />
+            @if (ArticlProject.Code.EditorialHelper.HasRealImage(Model.PostImageUrl))
+            {
+                <img src="~/Images/@Model.PostImageUrl" class="mq-article-cover mb-2" alt="@Model.PostTitle" />
+            }
+            else
+            {
+                <div class="mq-cover-fallback mq-article-cover mb-2"><span>@(Model.PostCategory ?? "مقال")</span></div>
+            }
             @Html.DisplayFor(model => model.PostImageUrl)
         </dd>
         <dt>@Html.DisplayNameFor(model => model.AddedDate)</dt>
