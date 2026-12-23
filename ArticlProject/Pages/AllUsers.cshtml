@@ -39,9 +39,18 @@
                         <h3>@item.FullName</h3>
                         <p>@item.Bio</p>
                         <div class="mq-social">
-                            <a href="@item.Facbook" aria-label="فيسبوك"><i class="fa fa-facebook-official"></i></a>
-                            <a href="@item.Twitter" aria-label="تويتر"><i class="fa fa-twitter"></i></a>
-                            <a href="@item.Instagram" aria-label="انستكرام"><i class="fa fa-instagram"></i></a>
+                            @if (!string.IsNullOrWhiteSpace(item.Facbook))
+                            {
+                                <a href="@item.Facbook" aria-label="فيسبوك"><i class="fa fa-facebook-official"></i></a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Twitter))
+                            {
+                                <a href="@item.Twitter" aria-label="تويتر"><i class="fa fa-twitter"></i></a>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(item.Instagram))
+                            {
+                                <a href="@item.Instagram" aria-label="انستكرام"><i class="fa fa-instagram"></i></a>
+                            }
                         </div>
                     </article>
                 }

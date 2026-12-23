@@ -60,6 +60,10 @@ namespace ArticlProject.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create(Category collection)
         {
+            if (!ModelState.IsValid)
+            {
+                return View(collection);
+            }
             try
             {
                 var result = dataHelper.Add(collection);
@@ -70,19 +74,26 @@ namespace ArticlProject.Controllers
                 }
                 else
                 {
-                    return View();
+                    ModelState.AddModelError(string.Empty, "تعذر حفظ الصنف. حاول مرة أخرى.");
+                    return View(collection);
                 }
             }
             catch
             {
-                return View();
+                ModelState.AddModelError(string.Empty, "تعذر حفظ الصنف. تحقق من البيانات ثم أعد المحاولة.");
+                return View(collection);
             }
         }
 
         // GET: CategoryController/Edit/5
         public ActionResult Edit(int id)
         {
-            return View(dataHelper.Find(id));
+            var category = dataHelper.Find(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+            return View(category);
         }
 
         // POST: CategoryController/Edit/5
@@ -90,6 +101,14 @@ namespace ArticlProject.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, Category collection)
         {
+            if (dataHelper.Find(id) == null)
+            {
+                return NotFound();
+            }
+            if (!ModelState.IsValid)
+            {
+                return View(collection);
+            }
             try
             {
                 var result = dataHelper.Edit(id, collection);
@@ -100,19 +119,26 @@ namespace ArticlProject.Controllers
                 }
                 else
                 {
-                    return View();
+                    ModelState.AddModelError(string.Empty, "تعذر حفظ التعديل. حاول مرة أخرى.");
+                    return View(collection);
                 }
             }
             catch
             {
-                return View();
+                ModelState.AddModelError(string.Empty, "تعذر حفظ التعديل. تحقق من البيانات ثم أعد المحاولة.");
+                return View(collection);
             }
         }
 
         // GET: CategoryController/Delete/5
         public ActionResult Delete(int id)
         {
-            return View();
+            var category = dataHelper.Find(id);
+            if (category == null)
+            {
+                return NotFound();
+            }
+            return View(category);
         }
 
         // POST: CategoryController/Delete/5
@@ -120,6 +146,10 @@ namespace ArticlProject.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Delete(int id, Category collection)
         {
+            if (dataHelper.Find(id) == null)
+            {
+                return NotFound();
+            }
             try
             {
                 var result = dataHelper.Delete(id);
@@ -130,12 +160,12 @@ namespace ArticlProject.Controllers
                 }
                 else
                 {
-                    return View();
+                    return View(collection);
                 }
             }
             catch
             {
-                return View();
+                return View(collection);
             }
         }
     }

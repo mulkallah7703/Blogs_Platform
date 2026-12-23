@@ -44,9 +44,9 @@ namespace ArticlProject
             }
             );
             // Inject Table
-            services.AddSingleton<IDataHelper<Category>, CategoryEntity>();
-            services.AddSingleton<IDataHelper<Author>, AuthorEntity>();
-            services.AddSingleton<IDataHelper<AuthorPost>, AuthorPostEntity>();
+            services.AddScoped<IDataHelper<Category>, CategoryEntity>();
+            services.AddScoped<IDataHelper<Author>, AuthorEntity>();
+            services.AddScoped<IDataHelper<AuthorPost>, AuthorPostEntity>();
 
             services.AddControllersWithViews();
             services.AddRazorPages();

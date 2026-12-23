@@ -1,20 +1,48 @@
 ﻿@page
 @model IndexModel
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Authorization
+@inject SignInManager<IdentityUser> SignInManager
+@inject IAuthorizationService AuthorizationService
 @{
     ViewData["Title"] = "الرئيسية";
+    var isSignedIn = SignInManager.IsSignedIn(User);
+    var isAdmin = false;
+    if (isSignedIn)
+    {
+        isAdmin = (await AuthorizationService.AuthorizeAsync(User, "Admin")).Succeeded;
+    }
 }
 
 <section class="mq-hero">
     <div class="container">
         <div class="mq-hero-card text-center">
             <img class="mq-hero-avatar" src="~/img/profile.png" alt="مقالاتي">
-            <div class="mq-kicker" style="color: rgba(255,255,255,.78);">منصة نشر عربية</div>
-            <h1>مقالاتي</h1>
-            <p>مرحبا بك في موقع مقالاتي. يسعدنا انضمامك معنا لنشر مقالاتك ومشاركتها مع الآخرين.</p>
-            <div class="mq-hero-actions">
-                <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register"><i class="fa fa-sign-in"></i> انضم الان</a>
-                <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
-            </div>
+            @if (isSignedIn)
+            {
+                <div class="mq-welcome-badge">
+                    مرحباً، <bdi>@User.Identity.Name</bdi>
+                    <span class="mq-badge">@(isAdmin ? "مدير النظام" : "ناشر")</span>
+                </div>
+                <h1>مقالاتي</h1>
+                <p>أنت مسجّل الدخول الآن. يمكنك نشر مقال جديد أو إدارة محتواك من لوحة التحكم.</p>
+                <div class="mq-hero-actions">
+                    <a class="btn btn-light btn-lg" href="/Post/Create"><i class="fa fa-pencil"></i> انشر مقالاً جديداً</a>
+                    <a class="btn btn-outline-light btn-lg" href="/AdminIndex">لوحة التحكم</a>
+                    <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
+                </div>
+            }
+            else
+            {
+                <div class="mq-kicker" style="color: rgba(255,255,255,.78);">منصة نشر عربية</div>
+                <h1>مقالاتي</h1>
+                <p>مرحبا بك في موقع مقالاتي. تصفح المقالات بحرية، ولنشر مقالاتك يلزم إنشاء حساب أو تسجيل الدخول.</p>
+                <div class="mq-hero-actions">
+                    <a class="btn btn-light btn-lg" asp-area="Identity" asp-page="/Account/Register"><i class="fa fa-sign-in"></i> انضم الآن</a>
+                    <a class="btn btn-outline-light btn-lg" asp-area="Identity" asp-page="/Account/Login">تسجيل الدخول</a>
+                    <a class="btn btn-outline-light btn-lg" href="#portfolio">تصفح المقالات</a>
+                </div>
+            }
         </div>
     </div>
 </section>
@@ -119,10 +147,20 @@
             <h2 class="mq-title text-white mb-3">حول الموقع</h2>
             <p class="lead">نحن نوفر لك الدعم الكامل لنشر مقالاتك ومشاركتها مع الاخرين . حيث ان موقع مقالتي يضمن لك كافة الحقوق للمقالات التي تنشرها على الموقع</p>
             <div class="mt-4">
-                <a class="btn btn-outline-light btn-lg" role="button" asp-area="Identity" asp-page="/Account/Register">
-                    <i class="fa fa-american-sign-language-interpreting me-2"></i>
-                    اشترك الان وانضم معنا
-                </a>
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    <a class="btn btn-outline-light btn-lg" role="button" href="/Post/Create">
+                        <i class="fa fa-pencil me-2"></i>
+                        انشر مقالاً جديداً
+                    </a>
+                }
+                else
+                {
+                    <a class="btn btn-outline-light btn-lg" role="button" asp-area="Identity" asp-page="/Account/Register">
+                        <i class="fa fa-american-sign-language-interpreting me-2"></i>
+                        اشترك الان وانضم معنا
+                    </a>
+                }
             </div>
         </div>
     </div>

@@ -33,7 +33,7 @@ else
             <thead>
                 <tr>
                     <th>@Html.DisplayNameFor(model => model.UserId)</th>
-                    <th>@Html.DisplayNameFor(model => model.UserName)</th>
+                    <th>البريد الإلكتروني</th>
                     <th>@Html.DisplayNameFor(model => model.FullName)</th>
                     <th>@Html.DisplayNameFor(model => model.ProfileImageUrl)</th>
                     <th>@Html.DisplayNameFor(model => model.Bio)</th>
@@ -48,17 +48,18 @@ else
                 {
                     <tr>
                         <td><span class="mq-guid">@Html.DisplayFor(modelItem => item.UserId)</span></td>
-                        <td>@Html.DisplayFor(modelItem => item.UserName)</td>
+                        <td><bdi>@Html.DisplayFor(modelItem => item.UserName)</bdi></td>
                         <td>@Html.DisplayFor(modelItem => item.FullName)</td>
                         <td>
                             <img src="@(string.IsNullOrWhiteSpace(item.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.ProfileImageUrl))" class="mq-thumb" alt="@item.FullName" />
                         </td>
-                        <td class="mq-wrap">@Html.DisplayFor(modelItem => item.Bio)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Facbook)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Instagram)</td>
-                        <td>@Html.DisplayFor(modelItem => item.Twitter)</td>
+                        <td class="mq-wrap">@(string.IsNullOrWhiteSpace(item.Bio) ? "—" : item.Bio)</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Facbook) ? "—" : item.Facbook)</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Instagram) ? "—" : item.Instagram)</td>
+                        <td>@(string.IsNullOrWhiteSpace(item.Twitter) ? "—" : item.Twitter)</td>
                         <td>
                             <div class="mq-actions">
+                                <a asp-action="Details" asp-route-id="@item.Id">تفاصيل</a>
                                 <a asp-action="Edit" asp-route-id="@item.Id">تعديل</a>
                                 <a class="mq-danger" asp-action="Delete" asp-route-id="@item.Id">حذف</a>
                             </div>

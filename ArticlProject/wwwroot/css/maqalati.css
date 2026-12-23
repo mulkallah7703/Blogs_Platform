@@ -320,6 +320,26 @@ a:hover {
   margin-top: 1.5rem;
 }
 
+.mq-welcome-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+
+.mq-welcome-badge .mq-badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
 .mq-hero .btn-light {
   color: var(--mq-primary);
   font-weight: 800;
@@ -1012,6 +1032,7 @@ textarea.form-control {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr);
   gap: 0.7rem 1rem;
+  width: 100%;
 }
 
 .mq-dl dt {
@@ -1022,6 +1043,7 @@ textarea.form-control {
 .mq-dl dd {
   margin: 0;
   color: var(--mq-ink);
+  overflow-wrap: anywhere;
 }
 
 .mq-danger-panel {

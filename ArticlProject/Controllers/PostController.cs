@@ -114,7 +114,16 @@ namespace ArticlProject.Controllers
         public ActionResult Details(int id)
         {
             SetUser();
-            return View(dataHelper.Find(id));
+            var post = dataHelper.Find(id);
+            if (post == null)
+            {
+                return NotFound();
+            }
+            if (!CanManage(post))
+            {
+                return Forbid();
+            }
+            return View(post);
         }
 
         // GET: PostController/Create
@@ -130,22 +139,44 @@ namespace ArticlProject.Controllers
         public ActionResult Create(CoreView.AuthorPostView collection)
         {
             SetUser();
+            if (!ModelState.IsValid)
+            {
+                return View(collection);
+            }
 
             try
             {
+                var author = dataHelperForAuthor.GetAllData().FirstOrDefault(x => x.UserId == UserId);
+                var category = dataHelperForCategory.GetAllData().FirstOrDefault(x => x.Name == collection.PostCategory);
+                if (author == null)
+                {
+                    ModelState.AddModelError(string.Empty, "لا يوجد ملف ناشر مرتبط بهذا الحساب.");
+                    return View(collection);
+                }
+                if (category == null)
+                {
+                    ModelState.AddModelError("PostCategory", "الصنف المحدد غير موجود.");
+                    return View(collection);
+                }
+                if (collection.PostImageUrl == null)
+                {
+                    ModelState.AddModelError("PostImageUrl", "صورة المشاركة مطلوبة.");
+                    return View(collection);
+                }
+
                 var Post = new AuthorPost
                 {
                     AddedDate = DateTime.Now,
                     Author = collection.Author,
-                    AuthorId = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.Id).First(),
+                    AuthorId = author.Id,
                     Category = collection.Category,
-                    CategoryId = dataHelperForCategory.GetAllData().Where(x => x.Name == collection.PostCategory).Select(x => x.Id).First(),
-                    FullName = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.FullName).First(),
+                    CategoryId = category.Id,
+                    FullName = author.FullName,
                     PostCategory = collection.PostCategory,
                     PostDescription = collection.PostDescription,
                     PostTitle = collection.PostTitle,
                     UserId = UserId,
-                    UserName = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.UserName).First(),
+                    UserName = author.UserName,
                     PostImageUrl = filesHelper.UploadFile(collection.PostImageUrl, "Images")
                 };
                 dataHelper.Add(Post);
@@ -153,14 +184,24 @@ namespace ArticlProject.Controllers
             }
             catch
             {
-                return View();
+                ModelState.AddModelError(string.Empty, "تعذر حفظ المشاركة. تحقق من البيانات ثم أعد المحاولة.");
+                return View(collection);
             }
         }
 
         // GET: PostController/Edit/5
         public ActionResult Edit(int id)
         {
+            SetUser();
             var authorpost = dataHelper.Find(id);
+            if (authorpost == null)
+            {
+                return NotFound();
+            }
+            if (!CanManage(authorpost))
+            {
+                return Forbid();
+            }
             CoreView.AuthorPostView authorPostView = new CoreView.AuthorPostView
             {
                 AddedDate = authorpost.AddedDate,
@@ -184,39 +225,79 @@ namespace ArticlProject.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit(int id, CoreView.AuthorPostView collection)
         {
+            SetUser();
+            var existing = dataHelper.Find(id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+            if (!CanManage(existing))
+            {
+                return Forbid();
+            }
+
+            // Image is optional on edit; keep the current file when none is uploaded.
+            ModelState.Remove("PostImageUrl");
+            if (!ModelState.IsValid)
+            {
+                return View(collection);
+            }
+
             try
             {
-                SetUser();
+                var category = dataHelperForCategory.GetAllData().FirstOrDefault(x => x.Name == collection.PostCategory);
+                if (category == null)
+                {
+                    ModelState.AddModelError("PostCategory", "الصنف المحدد غير موجود.");
+                    return View(collection);
+                }
+
+                var imageName = existing.PostImageUrl;
+                if (collection.PostImageUrl != null)
+                {
+                    imageName = filesHelper.UploadFile(collection.PostImageUrl, "Images");
+                }
 
                 var Post = new AuthorPost
                 {
-                    AddedDate = DateTime.Now,
-                    Author = collection.Author,
-                    AuthorId = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.Id).First(),
+                    AddedDate = existing.AddedDate,
+                    Author = existing.Author,
+                    AuthorId = existing.AuthorId,
                     Category = collection.Category,
-                    CategoryId = dataHelperForCategory.GetAllData().Where(x => x.Name == collection.PostCategory).Select(x => x.Id).First(),
-                    FullName = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.FullName).First(),
+                    CategoryId = category.Id,
+                    FullName = existing.FullName,
                     PostCategory = collection.PostCategory,
                     PostDescription = collection.PostDescription,
                     PostTitle = collection.PostTitle,
-                    UserId = UserId,
-                    UserName = dataHelperForAuthor.GetAllData().Where(x => x.UserId == UserId).Select(x => x.UserName).First(),
-                    PostImageUrl = filesHelper.UploadFile(collection.PostImageUrl, "Images"),
-                    Id = collection.Id
+                    UserId = existing.UserId,
+                    UserName = existing.UserName,
+                    PostImageUrl = imageName,
+                    Id = existing.Id
                 };
                 dataHelper.Edit(id, Post);
                 return RedirectToAction(nameof(Index));
             }
             catch
             {
-                return View();
+                ModelState.AddModelError(string.Empty, "تعذر حفظ التعديل. تحقق من البيانات ثم أعد المحاولة.");
+                return View(collection);
             }
         }
 
         // GET: PostController/Delete/5
         public ActionResult Delete(int id)
         {
-            return View(dataHelper.Find(id));
+            SetUser();
+            var post = dataHelper.Find(id);
+            if (post == null)
+            {
+                return NotFound();
+            }
+            if (!CanManage(post))
+            {
+                return Forbid();
+            }
+            return View(post);
         }
 
         // POST: PostController/Delete/5
@@ -224,10 +305,20 @@ namespace ArticlProject.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Delete(int id, AuthorPost collection)
         {
+            SetUser();
+            var existing = dataHelper.Find(id);
+            if (existing == null)
+            {
+                return NotFound();
+            }
+            if (!CanManage(existing))
+            {
+                return Forbid();
+            }
             try
             {
                 dataHelper.Delete(id);
-                string filePath = "~/Images/" + collection.PostImageUrl;
+                string filePath = "~/Images/" + existing.PostImageUrl;
                 if (System.IO.File.Exists(filePath))
                 {
                     System.IO.File.Delete(filePath);
@@ -236,7 +327,7 @@ namespace ArticlProject.Controllers
             }
             catch
             {
-                return View();
+                return View(existing);
             }
         }
 
@@ -244,6 +335,11 @@ namespace ArticlProject.Controllers
         {
             result = authorizationService.AuthorizeAsync(User, "Admin");
             UserId = User.FindFirst(ClaimTypes.NameIdentifier).Value;
+        }
+
+        private bool CanManage(AuthorPost post)
+        {
+            return result.Result.Succeeded || post.UserId == UserId;
         }
     }
 }

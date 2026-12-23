@@ -23,10 +23,15 @@ namespace ArticlProject.Pages
 
 
 
-        public void OnGet()
+        public IActionResult OnGet()
         {
             var id = HttpContext.Request.RouteValues["id"];
             authorPost = dataHelperForPost.Find(Convert.ToInt32(id));
+            if (authorPost == null)
+            {
+                return NotFound();
+            }
+            return Page();
         }
     }
 }
