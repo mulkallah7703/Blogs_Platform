@@ -1,28 +1,34 @@
 ﻿@page "{id:int}"
 @model ArticlProject.Pages.ArticleModel
 @{
+    ViewData["Title"] = Model.authorPost?.PostTitle ?? "المقالة";
 }
 
-
-    <section class="bounce animated article-clean">
-        <div class="container">
-            <div class="row">
-                <div class="col-lg-10 col-xl-8 offset-lg-1 offset-xl-2">
-                    <div class="intro">
-                        <h1 class="text-center" style="font-family: Cairo, sans-serif;">@Model.authorPost.PostTitle</h1>
-                        <p class="text-center"><span class="by">by</span> <a href="#">@Model.authorPost.FullName</a><span class="date">@Model.authorPost.AddedDate </span></p><img class="img-fluid" src="~/Images/@Model.authorPost.PostImageUrl">
-                    </div>
-                    <div class="text">
-                        <p class="text-end" style="font-family: Cairo, sans-serif;">
-                            @Model.authorPost.PostDescription
-                        </p>
-                    </div>
-                </div>
+<section class="mq-page">
+    <div class="container">
+        <article class="mq-article">
+            <div class="mq-kicker">مقالة</div>
+            <h1 class="mq-title mb-3">@Model.authorPost.PostTitle</h1>
+            <div class="mq-meta mb-3">
+                <span class="by">بقلم</span>
+                <a href="/AllUsers">@Model.authorPost.FullName</a>
+                @if (!string.IsNullOrWhiteSpace(Model.authorPost.PostCategory))
+                {
+                    <span class="mq-badge">@Model.authorPost.PostCategory</span>
+                }
+                <span class="date" dir="ltr">@Model.authorPost.AddedDate.ToString("yyyy/MM/dd HH:mm")</span>
             </div>
-        </div>
-        <div data-aos="zoom-in" class="social-icons">
-            <a href="#"></a>
-            <h3 style="font-family: Cairo, sans-serif;">شارك المقالة</h3><i class="icon ion-social-twitter"></i><a href="#"><i class="icon ion-social-facebook"></i></a><a href="#"><i class="icon ion-social-snapchat"></i></a><a href="#"></a>
-        </div>
-    </section>
-   
+            <img class="mq-article-cover mb-4" src="@(string.IsNullOrWhiteSpace(Model.authorPost.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.authorPost.PostImageUrl))" alt="@Model.authorPost.PostTitle">
+            <div class="mq-article-body">@Model.authorPost.PostDescription</div>
+            <div class="mq-share">
+                <h2 class="h5 mb-0">شارك المقالة</h2>
+                <a href="#" aria-label="تويتر"><i class="icon ion-social-twitter"></i></a>
+                <a href="#" aria-label="فيسبوك"><i class="icon ion-social-facebook"></i></a>
+                <a href="#" aria-label="سناب شات"><i class="icon ion-social-snapchat"></i></a>
+            </div>
+            <div class="text-center mt-4">
+                <a class="btn mq-btn-ghost" href="/">العودة إلى المقالات</a>
+            </div>
+        </article>
+    </div>
+</section>

@@ -1,70 +1,42 @@
-﻿@model ArticlProject.Core.Author
+﻿@model ArticlProject.CoreView.AuthorView
 
 @{
     ViewData["Title"] = "حذف";
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">حذف</h1>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">الإدارة</div>
+        <h1 class="mq-title">حذف</h1>
+        <p class="mq-lead mb-0">هل انت متأكد من هذا الاجراء , لايمكن استعادة البيانات وسيتم حذف كافة البيانات المرتبطة</p>
+    </div>
+</div>
 
-<h3 style="font-family:Cairo">هل انت متأكد من هذا الاجراء , لايمكن استعادة البيانات وسيتم حذف كافة البيانات المرتبطة</h3>
-<div>
-    <h4 style="font-family:Cairo">معلومات المستخدم</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UserId)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UserId)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.UserName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.UserName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.FullName)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.FullName)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ProfileImageUrl)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ProfileImageUrl)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Bio)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Bio)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Facbook)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Facbook)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Instagram)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Instagram)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Twitter)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Twitter)
-        </dd>
+<div class="mq-panel mq-danger-panel">
+    <h2 class="h5">معلومات المستخدم</h2>
+    <dl class="mq-dl">
+        <dt>@Html.DisplayNameFor(model => model.UserId)</dt>
+        <dd>@Html.DisplayFor(model => model.UserId)</dd>
+        <dt>@Html.DisplayNameFor(model => model.UserName)</dt>
+        <dd>@Html.DisplayFor(model => model.UserName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.FullName)</dt>
+        <dd>@Html.DisplayFor(model => model.FullName)</dd>
+        <dt>@Html.DisplayNameFor(model => model.ProfileImageUrl)</dt>
+        <dd>@Html.DisplayFor(model => model.ProfileImageUrl)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Bio)</dt>
+        <dd>@Html.DisplayFor(model => model.Bio)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Facbook)</dt>
+        <dd>@Html.DisplayFor(model => model.Facbook)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Instagram)</dt>
+        <dd>@Html.DisplayFor(model => model.Instagram)</dd>
+        <dt>@Html.DisplayNameFor(model => model.Twitter)</dt>
+        <dd>@Html.DisplayFor(model => model.Twitter)</dd>
     </dl>
-    
-    <form asp-action="Delete">
+
+    <form asp-action="Delete" class="mq-form-actions">
         <input type="hidden" asp-for="Id" />
-        <input type="submit" value="Delete" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <input type="submit" value="Delete" class="btn btn-danger" />
+        <a class="btn mq-btn-ghost" asp-action="Index">Back to List</a>
     </form>
 </div>

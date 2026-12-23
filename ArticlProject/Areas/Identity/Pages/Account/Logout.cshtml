@@ -4,8 +4,13 @@
     ViewData["Title"] = "تسجيل الخروج";
 }
 
-
-<header class="container" style="font-family: Cairo;direction:rtl"> 
-    <h1>@ViewData["Title"]</h1>
-    <p>قمت تسجيل الخروج بنجاح من الموقع</p>
-</header>
+<section class="mq-page">
+    <div class="container">
+        <header class="mq-status">
+            <i class="fa fa-sign-out"></i>
+            <h1 class="mq-title">@ViewData["Title"]</h1>
+            <p class="mq-lead">قمت تسجيل الخروج بنجاح من الموقع</p>
+            <a class="btn btn-primary" href="/">العودة للرئيسية</a>
+        </header>
+    </div>
+</section>

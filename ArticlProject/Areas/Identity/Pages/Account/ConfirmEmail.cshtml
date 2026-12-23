@@ -4,4 +4,20 @@
     ViewData["Title"] = "تأكيد الايميل";
 }
 
-<h1 class="container" style="font-family:Cairo;direction:rtl">@ViewData["Title"]</h1>
+<section class="mq-page">
+    <div class="container">
+        <div class="mq-status">
+            <i class="fa fa-check-circle"></i>
+            <h1 class="mq-title">@ViewData["Title"]</h1>
+            @if (!string.IsNullOrEmpty(Model.StatusMessage))
+            {
+                <p class="mq-lead">@Model.StatusMessage</p>
+            }
+            else
+            {
+                <p class="mq-lead">تم استلام طلب تأكيد البريد الإلكتروني.</p>
+            }
+            <a class="btn btn-primary" asp-page="./Login">تسجيل الدخول</a>
+        </div>
+    </div>
+</section>

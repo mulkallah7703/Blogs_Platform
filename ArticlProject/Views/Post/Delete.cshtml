@@ -5,50 +5,35 @@
     Layout = "~/Pages/Shared/_LayoutAdmin.cshtml";
 }
 
-<h1 style="font-family:Cairo">حذف</h1>
+<div class="mq-pagehead">
+    <div>
+        <div class="mq-kicker">المشاركات</div>
+        <h1 class="mq-title">حذف</h1>
+        <p class="mq-lead mb-0">هل انت متأكد من هذا لاجراء؟</p>
+    </div>
+</div>
 
-<h3>هل انت متأكد من هذا لاجراء؟</h3>
-<div>
-    <h4 style="font-family:Cairo">بيانات المشاركة</h4>
-    <hr />
-    <dl class="row">
-        
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostCategory)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostCategory)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostTitle)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostTitle)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PostDescription)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PostDescription)
-        </dd>
-        <dt class="col-sm-2">
-            <img src="~/Images/@Model.PostImageUrl" class="img-fluid" />
-        </dt>
-        <dd class = "col-sm-10">
+<div class="mq-panel mq-danger-panel">
+    <h2 class="h5">بيانات المشاركة</h2>
+    <dl class="mq-dl">
+        <dt>@Html.DisplayNameFor(model => model.PostCategory)</dt>
+        <dd>@Html.DisplayFor(model => model.PostCategory)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostTitle)</dt>
+        <dd>@Html.DisplayFor(model => model.PostTitle)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostDescription)</dt>
+        <dd>@Html.DisplayFor(model => model.PostDescription)</dd>
+        <dt>@Html.DisplayNameFor(model => model.PostImageUrl)</dt>
+        <dd>
+            <img src="@(string.IsNullOrWhiteSpace(Model.PostImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + Model.PostImageUrl))" class="img-fluid rounded mb-2" alt="@Model.PostTitle" />
             @Html.DisplayFor(model => model.PostImageUrl)
         </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.AddedDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.AddedDate)
-        </dd>
-      
+        <dt>@Html.DisplayNameFor(model => model.AddedDate)</dt>
+        <dd>@Html.DisplayFor(model => model.AddedDate)</dd>
     </dl>
-    
-    <form asp-action="Delete">
+
+    <form asp-action="Delete" class="mq-form-actions">
         <input type="hidden" asp-for="Id" />
-        <input type="submit" value="حذف" class="btn btn-danger" /> |
-        <a asp-action="Index">Back to List</a>
+        <input type="submit" value="حذف" class="btn btn-danger" />
+        <a class="btn mq-btn-ghost" asp-action="Index">Back to List</a>
     </form>
 </div>

@@ -1,76 +1,74 @@
 ﻿@page
 @model ArticlProject.Pages.AllUsersModel
 @{
+    ViewData["Title"] = "الناشرون";
 }
 
-
-<section class="bounce animated article-clean">
+<section class="mq-page">
     <div class="container">
-        <section class="team-boxed">
-            <div class="container">
-                <div class="intro">
-                    <h2 class="text-center" style="font-family: Cairo, sans-serif;">ناشرونا</h2>
-                </div>
-                <form class="me-auto search-form" target="_self">
-                    <div class="d-flex align-items-center">
-                        <label class="form-label d-flex mb-0" for="search-field">
-                            <i class="fa fa-search"></i>
-                        </label>
-                        <input type="hidden" value="Search" name="LoadState" />
+        <div class="text-center mb-4">
+            <div class="mq-kicker">المجتمع</div>
+            <h1 class="mq-title">ناشرونا</h1>
+            <p class="mq-lead">تعرّف على كتّاب المنصة وتابع حساباتهم.</p>
+        </div>
 
-                        <input class="form-control search-field" type="search" id="search-field" name="search" placeholder="ابحث عن ناشر" style="font-family: Cairo, sans-serif;">
-                        <input type="submit" class="form-control bg-danger btn-secondary" value="بحث" />
-                    </div>
-                </form>
-                <div class="row people">
+        <div class="mq-toolbar">
+            <form class="mq-search" target="_self">
+                <label class="visually-hidden" for="search-field">ابحث عن ناشر</label>
+                <input type="hidden" value="Search" name="LoadState" />
+                <input class="form-control search-field" type="search" id="search-field" name="search" placeholder="ابحث عن ناشر">
+                <input type="submit" class="btn btn-primary" value="بحث" />
+            </form>
+        </div>
 
-                    @{
-                        foreach (var item in Model.ListOfAuthor)
-                        {
-                            <div class="col-md-6 col-lg-4 item" data-aos="zoom-out">
-                                <div class="box">
-                                    <img class="rounded-circle" src="~/Images/@item.ProfileImageUrl">
-                                    <h3 style="font-family:Cairo" class="name">@item.FullName</h3>
-                                    <p style="font-family:Cairo" class="description">@item.Bio</p>
-                                    <div class="social"><a href="@item.Facbook"><i class="fa fa-facebook-official"></i></a><a href="@item.Twitter"><i class="fa fa-twitter"></i></a><a href="@item.Instagram"><i class="fa fa-instagram"></i></a></div>
-                                </div>
-                            </div>
-
-                        }
-                    }
-
-
-                </div>
+        @if (Model.ListOfAuthor == null || Model.ListOfAuthor.Count == 0)
+        {
+            <div class="mq-empty">
+                <i class="fa fa-users"></i>
+                <h2 class="mq-title h4">لا يوجد ناشرون مطابقون</h2>
+                <p class="mq-lead mb-0">جرّب كلمة بحث أخرى أو اعرض القائمة كاملة.</p>
             </div>
-            <nav class="text-center float-end" style="font-family: Lato, sans-serif;border-color: var(--bs-red);margin: 10px;">
-                <ul class="pagination">
-                    @{
-                        <form method="get" class="m-2">
-                            <input type="hidden" value="All" name="LoadState" />
-                            <input type="submit" class="form-control bg-danger" value="الصفحة الاولى" />
-                        </form>
+        }
+        else
+        {
+            <div class="mq-grid">
+                @foreach (var item in Model.ListOfAuthor)
+                {
+                    <article class="mq-card mq-author-card">
+                        <img src="@(string.IsNullOrWhiteSpace(item.ProfileImageUrl) ? Url.Content("~/img/profile.png") : Url.Content("~/Images/" + item.ProfileImageUrl))" alt="@item.FullName">
+                        <h3>@item.FullName</h3>
+                        <p>@item.Bio</p>
+                        <div class="mq-social">
+                            <a href="@item.Facbook" aria-label="فيسبوك"><i class="fa fa-facebook-official"></i></a>
+                            <a href="@item.Twitter" aria-label="تويتر"><i class="fa fa-twitter"></i></a>
+                            <a href="@item.Instagram" aria-label="انستكرام"><i class="fa fa-instagram"></i></a>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
 
-                        if (Model.ListOfAuthor.Count > 0)
-                        {
-                            <form method="get" class="m-2">
-                                <input type="hidden" value="Prev" name="LoadState" />
-                                <input type="hidden" value="@Model.ListOfAuthor.First().Id" name="id" />
-                                <input type="submit" class="form-control bg-danger" value="السابق" />
-                            </form>
-                        }
-                        if (Model.ListOfAuthor.Count == Model.NoOfItem)
-                        {
-                            <form method="get" class="m-2">
-                                <input type="hidden" value="Next" name="LoadState" />
-                                <input type="hidden" value="@Model.ListOfAuthor.Last().Id" name="id" />
-                                <input type="submit" class="form-control bg-info" value="التالي" />
-                            </form>
-                        }
-
-                    }
-
-                </ul>
-            </nav>
-        </section>
+        <nav class="mq-pager" aria-label="ترقيم الناشرين">
+            <form method="get">
+                <input type="hidden" value="All" name="LoadState" />
+                <input type="submit" value="الصفحة الاولى" />
+            </form>
+            @if (Model.ListOfAuthor.Count > 0)
+            {
+                <form method="get">
+                    <input type="hidden" value="Prev" name="LoadState" />
+                    <input type="hidden" value="@Model.ListOfAuthor.First().Id" name="id" />
+                    <input type="submit" value="السابق" />
+                </form>
+            }
+            @if (Model.ListOfAuthor.Count == Model.NoOfItem)
+            {
+                <form method="get">
+                    <input type="hidden" value="Next" name="LoadState" />
+                    <input type="hidden" value="@Model.ListOfAuthor.Last().Id" name="id" />
+                    <input type="submit" value="التالي" />
+                </form>
+            }
+        </nav>
     </div>
 </section>
